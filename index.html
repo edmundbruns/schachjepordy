@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schach-Jeopardy – Quiz für DWZ 800–1200</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #060e1f;
+    color: #fff;
+    min-height: 100vh;
+    padding: 14px;
+  }
+  .container { max-width: 1180px; margin: 0 auto; }
+  header { text-align: center; padding: 12px 0 18px; }
+  header h1 {
+    font-size: 32px;
+    color: #ffd700;
+    letter-spacing: 2px;
+    text-shadow: 0 0 16px rgba(255,215,0,0.4);
+    font-family: 'Georgia', serif;
+  }
+  header p { color: #b8c5d6; font-size: 14px; margin-top: 4px; }
+
+  /* === Startbildschirm === */
+  .start-card {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid #ffd700;
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255,215,0,0.18);
+  }
+  .start-card h2 { color: #ffd700; font-size: 22px; margin-bottom: 12px; }
+  .start-card p { color: #d0d8e8; font-size: 15px; margin-bottom: 12px; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .stat-box {
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.4);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .stat-box .num { font-size: 22px; color: #ffd700; font-weight: 700; }
+  .stat-box .label { color: #b8c5d6; font-size: 12px; margin-top: 4px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #ffd700, #ffb300);
+    color: #0a1a30;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.15s;
+    font-family: inherit;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,215,0,0.3); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 9px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 4px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+
+  /* === Score-Anzeige === */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+  }
+  .score-bar .punkte {
+    font-size: 22px;
+    color: #ffd700;
+    font-weight: 700;
+  }
+  .score-bar .runde {
+    color: #b8c5d6;
+    font-size: 13px;
+  }
+
+  /* === Jeopardy-Brett === */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    background: #060e1f;
+  }
+  .kategorie-zelle {
+    background: linear-gradient(180deg, #0d2854, #061833);
+    color: #ffd700;
+    text-align: center;
+    padding: 14px 6px;
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 6px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+  .wert-zelle {
+    background: linear-gradient(180deg, #0d2854, #061833);
+    color: #ffd700;
+    text-align: center;
+    padding: 22px 6px;
+    font-weight: 700;
+    font-size: 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    font-family: 'Georgia', serif;
+    text-shadow: 0 0 6px rgba(255,215,0,0.3);
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wert-zelle:hover:not(.gespielt) {
+    border-color: #ffd700;
+    background: linear-gradient(180deg, #1a3a6f, #0a2548);
+    transform: scale(1.03);
+  }
+  .wert-zelle.gespielt {
+    background: #02060f;
+    color: transparent;
+    cursor: default;
+    box-shadow: none;
+  }
+  @media (max-width: 720px) {
+    .board { grid-template-columns: repeat(3, 1fr); }
+    .kategorie-zelle:nth-child(n+4) { display: none; }
+    .kategorie-zelle { font-size: 11px; }
+    .wert-zelle { font-size: 18px; padding: 18px 4px; }
+  }
+
+  /* === Frage-Modal === */
+  .frage-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(2,6,15,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .frage-card {
+    background: linear-gradient(135deg, #0d2854, #061833);
+    border: 2px solid #ffd700;
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(255,215,0,0.3);
+  }
+  .frage-meta {
+    display: flex;
+    justify-content: space-between;
+    color: #ffd700;
+    font-size: 14px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .frage-meta .wert { font-size: 20px; font-weight: 700; }
+  .frage-text {
+    font-size: 19px;
+    line-height: 1.45;
+    text-align: center;
+    margin: 14px 0 22px;
+    color: #fff;
+    min-height: 80px;
+    padding: 14px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 10px;
+    font-family: 'Georgia', serif;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 540px) {
+    .options { grid-template-columns: 1fr; }
+  }
+  .option {
+    background: rgba(0,30,80,0.6);
+    border: 2px solid #4a6fa5;
+    color: #fff;
+    padding: 13px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    transition: all 0.15s;
+    font-family: inherit;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .option:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ffd700, #ffb300);
+    color: #0a1a30;
+    border-color: #ffd700;
+  }
+  .option .letter { color: #ffd700; font-weight: 700; flex-shrink: 0; }
+  .option:hover:not(:disabled) .letter { color: #0a1a30; }
+  .option:disabled { cursor: not-allowed; opacity: 0.7; }
+  .option.correct {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    border-color: #28a745;
+    color: #fff;
+  }
+  .option.correct .letter { color: #fff; }
+  .option.wrong {
+    background: linear-gradient(135deg, #dc3545, #a71d2a);
+    border-color: #dc3545;
+    color: #fff;
+  }
+  .option.wrong .letter { color: #fff; }
+  .erklaerung {
+    background: rgba(255,215,0,0.12);
+    border-left: 4px solid #ffd700;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #f0e8d0;
+  }
+  .erklaerung strong { color: #ffd700; }
+  .frage-action {
+    text-align: right;
+    margin-top: 14px;
+  }
+
+  /* === Final Jeopardy === */
+  .final-card {
+    background: linear-gradient(135deg, #0d2854, #061833);
+    border: 3px solid #ffd700;
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(255,215,0,0.3);
+  }
+  .final-card h2 {
+    color: #ffd700;
+    font-size: 26px;
+    margin-bottom: 10px;
+    font-family: 'Georgia', serif;
+    letter-spacing: 1px;
+  }
+  .final-kategorie {
+    color: #ffd700;
+    font-size: 16px;
+    margin: 14px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .final-input {
+    background: rgba(0,0,0,0.4);
+    border: 2px solid #ffd700;
+    color: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 18px;
+    width: 220px;
+    text-align: center;
+    margin: 14px 8px;
+    font-family: inherit;
+  }
+  .final-betrag-info {
+    color: #b8c5d6;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  /* === Endbildschirm === */
+  .ende-card {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid #ffd700;
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255,215,0,0.2);
+  }
+  .ende-betrag {
+    font-size: 50px;
+    color: #ffd700;
+    font-weight: 700;
+    margin: 16px 0;
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+    font-family: 'Georgia', serif;
+  }
+  .ende-text { color: #d0d8e8; font-size: 15px; margin-bottom: 18px; }
+
+  .hidden { display: none !important; }
+  .footer {
+    text-align: center;
+    margin-top: 18px;
+    color: #6a7890;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>♞ SCHACH-JEOPARDY ♞</h1>
+    <p>Das Quiz im Jeopardy-Stil für Schachspieler:innen mit DWZ 800–1200</p>
+  </header>
+
+  <!-- STARTBILDSCHIRM -->
+  <div id="start" class="start-card">
+    <h2>Willkommen am Brett!</h2>
+    <p>Wähle Felder aus 6 Kategorien und beantworte alle 30 Fragen. Im Anschluss kommt das <strong>Schluss-Jeopardy</strong> mit Wetteinsatz. Punkte werden in <strong>Bauerntalern (BT)</strong> gezählt – einer rein fiktiven Spielwährung.</p>
+    <p>Falsche Antworten kosten den Wert der Frage – also vorsichtig wählen!</p>
+    <div class="stats-row">
+      <div class="stat-box"><div class="num" id="statHigh">0 BT</div><div class="label">Höchster Gewinn</div></div>
+      <div class="stat-box"><div class="num" id="statSpiele">0</div><div class="label">Gespielte Runden</div></div>
+      <div class="stat-box"><div class="num" id="statPool">0/0</div><div class="label">Genutzte Fragen</div></div>
+    </div>
+    <button class="btn-primary" onclick="spielStarten()">Spiel starten</button>
+    <div style="margin-top: 12px;">
+      <button class="btn-secondary" onclick="poolZuruecksetzen()">Fragenpool zurücksetzen</button>
+      <button class="btn-secondary" onclick="statistikLoeschen()">Statistik löschen</button>
+    </div>
+  </div>
+
+  <!-- SPIELBILDSCHIRM -->
+  <div id="spiel" class="hidden">
+    <div class="score-bar">
+      <div class="punkte" id="punkteAnzeige">0 BT</div>
+      <div class="runde" id="rundeAnzeige">Runde 1 · 0/30 Fragen</div>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+
+  <!-- FRAGE-MODAL -->
+  <div id="frageOverlay" class="frage-overlay hidden">
+    <div class="frage-card">
+      <div class="frage-meta">
+        <span id="frageKategorie">Kategorie</span>
+        <span class="wert" id="frageWert">200 BT</span>
+      </div>
+      <div class="frage-text" id="frageText">–</div>
+      <div class="options" id="options"></div>
+      <div id="erklaerungBox" class="hidden"></div>
+      <div class="frage-action">
+        <button class="btn-primary hidden" id="btnZurueck" onclick="zurueckZumBrett()" style="padding: 10px 24px; font-size: 15px;">Zurück zum Brett →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL JEOPARDY: WETTEINSATZ -->
+  <div id="finalWette" class="final-card hidden">
+    <h2>★ Schluss-Jeopardy ★</h2>
+    <p style="color: #d0d8e8;">Du hast <strong style="color: #ffd700;" id="finalAktuellerStand">0 BT</strong> erspielt.</p>
+    <div class="final-kategorie">Kategorie: <span id="finalKategorieName">–</span></div>
+    <p style="color: #d0d8e8;">Wie viele Bauerntaler willst du wetten?</p>
+    <input type="number" id="finalWetteInput" class="final-input" min="0" value="0">
+    <div class="final-betrag-info" id="finalWetteHinweis">Maximaler Einsatz: 0 BT</div>
+    <div style="margin-top: 14px;">
+      <button class="btn-primary" onclick="finalFrageZeigen()">Wette setzen</button>
+    </div>
+  </div>
+
+  <!-- FINAL JEOPARDY: FRAGE -->
+  <div id="finalFrage" class="final-card hidden">
+    <h2>★ Schluss-Frage ★</h2>
+    <div class="final-kategorie">Kategorie: <span id="finalFrageKategorie">–</span></div>
+    <div class="frage-text" id="finalFrageText" style="margin-top: 18px;">–</div>
+    <div class="options" id="finalOptions"></div>
+    <div id="finalErklaerungBox" class="hidden" style="margin-top: 14px;"></div>
+    <div class="frage-action">
+      <button class="btn-primary hidden" id="btnFinalEnde" onclick="spielEnde()" style="padding: 10px 24px; font-size: 15px;">Spiel beenden →</button>
+    </div>
+  </div>
+
+  <!-- ENDBILDSCHIRM -->
+  <div id="ende" class="ende-card hidden">
+    <h2 id="endeTitel">–</h2>
+    <div class="ende-betrag" id="endeBetrag">0 BT</div>
+    <p class="ende-text" id="endeText">–</p>
+    <button class="btn-primary" onclick="zumStart()">Zurück zum Start</button>
+    <button class="btn-secondary" onclick="spielStarten()">Neues Spiel starten</button>
+  </div>
+
+  <div class="footer">Schach-Jeopardy · Version 1.0</div>
+</div>
+
+<script>
+/* ========================================================
+   KATEGORIEN UND FRAGENPOOL
+   6 Kategorien, jeweils 5 Wertstufen mit mehreren Fragen.
+   Format: {f: Frage/Hinweis, a: [4 Antworten], r: Index richtig, e: Erklärung}
+======================================================== */
+
+const KATEGORIEN = [
+  { id: 'regeln', name: 'Regeln' },
+  { id: 'eroeffnung', name: 'Eröffnung' },
+  { id: 'taktik', name: 'Taktik' },
+  { id: 'endspiel', name: 'Endspiel' },
+  { id: 'geschichte', name: 'Geschichte' },
+  { id: 'strategie', name: 'Strategie' }
+];
+
+const WERTE = [200, 400, 600, 800, 1000];
+
+/* Pool-Struktur: pool[kategorieId][wertIndex] = [Fragen...] */
+const POOL = {
+  regeln: {
+    200: [
+      {f:"So viele Felder hat ein Schachbrett.", a:["32","48","64","100"], r:2, e:"8×8 = 64 Felder, abwechselnd hell und dunkel."},
+      {f:"Diese Farbe macht den ersten Zug.", a:["Schwarz","Weiß","Gelost","Gleichzeitig"], r:1, e:"Im Schach beginnt immer Weiß."},
+      {f:"So viele Bauern hat jede Seite zu Spielbeginn.", a:["6","7","8","16"], r:2, e:"Jede Seite startet mit 8 Bauern in der zweiten bzw. siebten Reihe."},
+      {f:"So viele Figuren stehen zu Spielbeginn insgesamt auf dem Brett.", a:["24","30","32","64"], r:2, e:"16 + 16 = 32 Figuren auf 64 Feldern."},
+      {f:"Diese Figur zieht ausschließlich diagonal.", a:["Turm","Springer","Läufer","Dame"], r:2, e:"Der Läufer bleibt sein ganzes Leben auf seiner Feldfarbe."},
+      {f:"Die einzige Figur, die andere Figuren überspringen darf.", a:["Dame","Läufer","Turm","Springer"], r:3, e:"Der Springer springt im L: 2 + 1 Felder über alles hinweg."},
+      {f:"So viele Felder zieht der König maximal pro Zug (außer Rochade).", a:["1","2","3","beliebig"], r:0, e:"Der König geht immer nur ein Feld – in jede Richtung."}
+    ],
+    400: [
+      {f:"Das Notations-Kürzel 'S' steht für diese Figur.", a:["Spielfigur","Springer","Schwarzer Bauer","Schach"], r:1, e:"Im Deutschen: K=König, D=Dame, T=Turm, L=Läufer, S=Springer."},
+      {f:"Das Notations-Kürzel 'L' steht für diese Figur.", a:["Linie","Läufer","Linker Bauer","Lauf"], r:1, e:"L = Läufer (englisch B für Bishop)."},
+      {f:"Dieses Symbol bedeutet 'Schachmatt' in der Notation.", a:["+","#","!","="], r:1, e:"# bedeutet Matt; + nur Schach, ! ein guter Zug."},
+      {f:"Dieses Symbol bedeutet 'Schach' in der Notation.", a:["+","#","x","?"], r:0, e:"+ bedeutet Schachgebot; x steht für 'schlägt'."},
+      {f:"So zieht der Bauer im allerersten Zug einer Partie.", a:["Nur ein Feld","Ein oder zwei Felder","Bis zu drei Felder","Beliebig weit"], r:1, e:"Aus der Grundstellung darf der Bauer wahlweise ein oder zwei Felder vorrücken."},
+      {f:"Die Bewegung, mit der König und Turm gleichzeitig in Sicherheit gebracht werden.", a:["Rochade","Doppelschritt","Pirouette","Befreiung"], r:0, e:"Bei der Rochade rückt der König zwei Felder zum Turm, der Turm springt darüber."}
+    ],
+    600: [
+      {f:"Diese Sonderregel erlaubt einem Bauern, einen anderen Bauern beim Doppelschritt zu schlagen.", a:["Bauernopfer","En passant","Vorbeischlagen","Bauernzwang"], r:1, e:"En passant: nur direkt nach dem Doppelschritt, nur in der nächsten Halbzug-Antwort."},
+      {f:"In dieses Punktsystem wird die Dame eingestuft.", a:["3","5","7","9"], r:3, e:"D=9, T=5, L=S=3, B=1 – die klassische Werte-Skala."},
+      {f:"Wenn dieselbe Stellung dreimal mit gleichem Spieler am Zug auftritt, gilt das.", a:["Dauerschach","Dreifache Stellungswiederholung","Patt","Bauernfest"], r:1, e:"Stellungswiederholung führt auf Antrag zum Remis."},
+      {f:"Anzahl der Züge ohne Bauernzug oder Schlagen, nach denen ein Spieler Remis beanspruchen kann.", a:["20","40","50","100"], r:2, e:"50-Züge-Regel (FIDE 9.3): 50 aufeinanderfolgende Züge je Seite ohne Bauernzug oder Schlagfall – dann darf Remis beansprucht werden."},
+      {f:"Diese Stellung beendet die Partie, obwohl kein Schach steht – aber kein Zug möglich ist.", a:["Matt","Patt","Endspiel","Remis-Angebot"], r:1, e:"Patt = Spieler am Zug hat keinen legalen Zug, steht aber nicht im Schach. → Remis."},
+      {f:"Wenn ein Bauer die gegnerische Grundreihe erreicht, geschieht das.", a:["Er wird entfernt","Er wird umgewandelt","Er wird zur Dame","Er bleibt Bauer"], r:1, e:"Umwandlung: in D, T, L oder S – nicht zwingend Dame!"}
+    ],
+    800: [
+      {f:"Bei der kurzen Rochade (0-0) landet der weiße König auf diesem Feld.", a:["f1","g1","h1","e2"], r:1, e:"Kurze Rochade: König nach g1, Turm von h1 nach f1."},
+      {f:"Bei der langen Rochade (0-0-0) landet der weiße König auf diesem Feld.", a:["b1","c1","d1","a1"], r:1, e:"Lange Rochade: König nach c1, Turm von a1 nach d1."},
+      {f:"Diese Bedingung verhindert die Rochade dauerhaft.", a:["Der Turm wird geschlagen","Der König wurde schon einmal bewegt","Der König steht im Schach","Es gibt zwei Damen"], r:1, e:"Wenn der König schon gezogen hat, ist die Rochade auf jeder Seite dauerhaft verloren."},
+      {f:"Diese kurzfristige Bedingung verhindert die Rochade.", a:["Der König steht aktuell im Schach","Es ist Mittwoch","Beide Spieler haben gerochiert","Der Bauer steht auf e4"], r:0, e:"Im Schach darf nicht rochiert werden – auch nicht durch ein angegriffenes Feld."},
+      {f:"Geschieht, wenn beide Spieler ihre Wahlmöglichkeiten ausgeschöpft haben und nur Könige übrig sind.", a:["Patt","Matt","Materialremis","Bauernzug"], r:2, e:"K gegen K = Materialremis (totes Material). Nicht genug Material zum Mattsetzen."},
+      {f:"Diese Mindestkombination reicht nicht zum Mattsetzen gegen den blanken König.", a:["König und Springer","König und Turm","König und Dame","König und zwei Läufer"], r:0, e:"K + S allein reichen nicht. K + L + S geht, K + 2L geht, K + T geht."}
+    ],
+    1000: [
+      {f:"Bei dieser besonderen Mattstellung steht der gegnerische König in der Ecke und wird durch Springer mattgesetzt.", a:["Erstickte Matt","Anastasias Matt","Boden-Matt","Greco-Matt"], r:0, e:"Erstickte Matt: Der König ist von eigenen Figuren umzingelt; nur ein Springer kann ihn matt setzen."},
+      {f:"Diese Anzahl Felder kontrolliert eine Dame in der Brettmitte (auf leerem Brett).", a:["14","21","27","32"], r:2, e:"Auf d4: 14 horizontal/vertikal + 13 diagonal = 27 Felder."},
+      {f:"Diese Anzahl Felder kontrolliert ein Springer im Zentrum (auf leerem Brett).", a:["4","6","8","12"], r:2, e:"Im Zentrum hat der Springer 8 Zielfelder; in der Ecke nur 2."},
+      {f:"Diese Sonderregel gilt für die Bauernumwandlung.", a:["Nur in eine Dame","In jede Figur außer König oder Bauer","Nur in einen Springer","Nur wenn die Dame schon weg ist"], r:1, e:"Bauer kann in D, T, L oder S verwandelt werden – auch in eine zweite Dame, wenn man möchte."},
+      {f:"So heißt der Zustand, in dem ein Spieler unbedingt ziehen muss, jeder Zug aber seine Stellung verschlechtert.", a:["Patt","Zugzwang","Zwischenzug","Zwickmühle"], r:1, e:"Zugzwang: man möchte gar nicht ziehen, muss aber – ein Schlüsselbegriff im Endspiel."},
+      {f:"Die Mindestzahl der Züge, in denen Schwarz nach 1.f3 e5 2.g4 mattsetzen kann.", a:["Eins","Zwei","Drei","Gar nicht"], r:0, e:"Narrenmatt: 2.g4?? Dh4# – Schwarz setzt im 2. Zug matt; das ist der einzige Zug nach 2.g4."}
+    ]
+  },
+  eroeffnung: {
+    200: [
+      {f:"Mit diesem Zug eröffnet Weiß am häufigsten.", a:["1.a4","1.e4","1.h3","1.f4"], r:1, e:"1.e4 ist der populärste Eröffnungszug – kontrolliert das Zentrum, öffnet Linien für Dame und Läufer."},
+      {f:"Diese geschlossene Eröffnung beginnt mit 1.d4.", a:["Königsbauer","Damenbauer","Englische","Réti"], r:1, e:"1.d4 ist die Damenbauer-Eröffnung – meist ruhiger und positioneller als 1.e4."},
+      {f:"Eine Eröffnung sollte das Zentrum besetzen und das hier entwickeln.", a:["Die Damen","Die Türme","Die Leichtfiguren","Die Bauern"], r:2, e:"Drei Eröffnungs-Grundsätze: Zentrum, Leichtfiguren entwickeln, König in Sicherheit."},
+      {f:"Diese Anweisung gilt in den ersten Zügen für die Dame.", a:["Sofort entwickeln","Erst spät entwickeln","Schon im 2. Zug rauswerfen","Auf h5 schicken"], r:1, e:"Die Dame zu früh herauszuziehen ist riskant – sie wird mit Tempogewinn angegriffen."},
+      {f:"Mit dieser Antwort von Schwarz auf 1.e4 entsteht die symmetrische 'Offene Spiele'-Familie.", a:["1...c5","1...e5","1...e6","1...d6"], r:1, e:"Nach 1.e4 e5 entstehen offene Eröffnungen wie Italienisch, Spanisch oder Schottisch."}
+    ],
+    400: [
+      {f:"Diese Eröffnung entsteht nach 1.e4 c5.", a:["Französisch","Sizilianisch","Caro-Kann","Skandinavisch"], r:1, e:"Sizilianisch: Schwarz greift das Zentrum asymmetrisch an – heute die populärste Antwort auf 1.e4."},
+      {f:"Diese Eröffnung beginnt mit 1.e4 e6.", a:["Französisch","Englisch","Slawisch","Skandinavisch"], r:0, e:"Französisch: Schwarz baut die Bauernkette d5/e6 auf – solide, aber der c8-Läufer wird zum Problem."},
+      {f:"Diese Eröffnung beginnt mit 1.e4 c6.", a:["Sizilianisch","Caro-Kann","Pirc","Skandinavisch"], r:1, e:"Caro-Kann: 1.e4 c6 2.d4 d5 – solide, weniger angreifbar als Französisch, aber etwas passiver."},
+      {f:"Eine Antwort von Schwarz auf 1.d4 d5, die mit 2.c4 angeboten wird.", a:["Damengambit","Königsindisch","Holländisch","Aljechin"], r:0, e:"Damengambit: Weiß opfert (vorübergehend) den c-Bauern, um das Zentrum unter Druck zu setzen."},
+      {f:"Diese Eröffnung erkennt man an 1.e4 e5 2.Sf3 Sc6 3.Lb5.", a:["Italienisch","Schottisch","Spanisch","Königsgambit"], r:2, e:"Spanisch (Ruy López): Lb5 greift den Sc6 an, der den e5-Bauern verteidigt."},
+      {f:"Diese Eröffnung erkennt man an 1.e4 e5 2.Sf3 Sc6 3.Lc4.", a:["Italienisch","Spanisch","Wiener","Königsgambit"], r:0, e:"Italienisch: 3.Lc4 zielt direkt auf f7 – Klassiker und einsteigerfreundlich."}
+    ],
+    600: [
+      {f:"Diese Eröffnung beginnt mit 1.d4 Sf6 2.c4 g6.", a:["Holländisch","Königsindisch","Slawisch","Damengambit"], r:1, e:"Königsindisch: Schwarz baut hypermodern auf – Königsstellung mit Fianchetto, Konter im Zentrum."},
+      {f:"Diese Eröffnung beginnt mit 1.f4.", a:["Vogel-Eröffnung","Bird","Englisch","Réti"], r:1, e:"Bird-Eröffnung: 1.f4 – ungewöhnlich, aber mit eigener Theorie."},
+      {f:"Diese Eröffnung beginnt mit 1.c4.", a:["Englisch","Réti","Damenbauer","Königsindisch"], r:0, e:"Englisch: 1.c4 – flexible, halboffene Eröffnung. Auch von Bobby Fischer im WM-Match 1972 gespielt."},
+      {f:"Diese Eröffnung beginnt mit 1.Sf3.", a:["Réti","Englisch","Bird","Königsindisch"], r:0, e:"Réti-Eröffnung: 1.Sf3 – flexibel, zielt auf hypermoderne Zentrumsbehandlung."},
+      {f:"Diese Eröffnung entsteht nach 1.e4 d5.", a:["Sizilianisch","Skandinavisch","Aljechin","Pirc"], r:1, e:"Skandinavische Verteidigung: 1.e4 d5 – tauscht den Zentrumsbauern und zieht früh die Dame."},
+      {f:"Diese Eröffnung erkennt man an 1.e4 e5 2.f4.", a:["Königsgambit","Damengambit","Schottisch","Italienisch"], r:0, e:"Königsgambit: 2.f4 opfert einen Bauern für offene Linien – romantisch, heute selten auf Top-Niveau."}
+    ],
+    800: [
+      {f:"Diese Sizilianer-Variante beginnt mit 1.e4 c5 2.Sf3 d6 3.d4 cxd4 4.Sxd4 Sf6 5.Sc3 a6.", a:["Sweschnikow","Najdorf","Drachen","Klassisch"], r:1, e:"Najdorf-Variante: 5...a6 – Bobby Fischers Lieblingswaffe gegen 1.e4."},
+      {f:"Diese Sizilianer-Variante beginnt mit 1.e4 c5 2.Sf3 d6 3.d4 cxd4 4.Sxd4 Sf6 5.Sc3 g6.", a:["Sweschnikow","Najdorf","Drachen","Klassisch"], r:2, e:"Drachen-Variante: 5...g6 mit Fianchetto – scharf und gefährlich auf beiden Seiten."},
+      {f:"Diese Variante des Damengambits entsteht nach 2...e6.", a:["Slawisch","Angenommenes","Abgelehntes","Albin-Gegengambit"], r:2, e:"Abgelehntes Damengambit: 2...e6 – Schwarz nimmt nicht. Eine der solidesten Eröffnungen überhaupt."},
+      {f:"Diese Variante des Damengambits entsteht nach 2...c6.", a:["Slawisch","Angenommenes","Abgelehntes","Wolga-Gambit"], r:0, e:"Slawisch: 2...c6 – stützt d5 mit dem Bauern, lässt den c8-Läufer atmen."},
+      {f:"Diese Eröffnung entsteht nach 1.d4 Sf6 2.c4 e6 3.Sc3 Lb4.", a:["Englisch","Nimzo-Indisch","Damenindisch","Bogo-Indisch"], r:1, e:"Nimzowitsch-Indisch: 3...Lb4 – Pin auf den Sc3, hochangesehen und beliebt."},
+      {f:"Diese aggressive Antwort auf das Damengambit verzichtet auf den Schutz von d5.", a:["Albin-Gegengambit","Sweschnikow","Marshall","Wolga"], r:0, e:"Albin-Gegengambit: 1.d4 d5 2.c4 e5 – tauscht aktiv und versucht, Initiative zu kaufen."}
+    ],
+    1000: [
+      {f:"Diese hypermoderne Eröffnung gegen 1.e4 setzt früh auf 1...Sf6.", a:["Aljechin","Pirc","Skandinavisch","Sizilianisch"], r:0, e:"Aljechin-Verteidigung: 1.e4 Sf6 – provoziert Bauernvorstöße, um sie später anzugreifen."},
+      {f:"Diese Eröffnung erkennt man an 1.e4 d6 2.d4 Sf6 3.Sc3 g6.", a:["Pirc","Modern","Aljechin","Königsindisch"], r:0, e:"Pirc-Verteidigung: 1.e4 d6 mit Fianchetto-Aufbau – ähnlich wie Königsindisch, aber gegen 1.e4."},
+      {f:"Dieses ungewöhnliche Erst-Zug-Eröffnungssystem zielt auf flexible Bauernstruktur.", a:["Englisch","Bird","Réti","Larsen"], r:3, e:"Larsen-Angriff: 1.b3 – moderner hypermoderner Versuch, mit Fianchetto-Läufer auf der Diagonale."},
+      {f:"Diese alte Mattfalle in der Italienischen Partie heißt auch 'Seekadettenmatt' und endet mit Sd5#.", a:["Schäfermatt","Légals Matt","Greco-Falle","Boden-Matt"], r:1, e:"Légals Matt (Seekadettenmatt): 1.e4 e5 2.Sf3 d6 3.Lc4 Lg4 4.Sc3 ... 5.Sxe5 Lxd1?? 6.Lxf7+ Ke7 7.Sd5#. Benannt nach Sire de Légal (Mitte 18. Jh.)."},
+      {f:"Diese Eröffnung wird oft 'Italienische Partie, ruhige Variante' genannt – durch 4.d3 statt 4.c3.", a:["Giuoco Pianissimo","Greco-Angriff","Evans-Gambit","Möller-Angriff"], r:0, e:"Giuoco Pianissimo: 'Sehr ruhiges Spiel' – heute auch auf Top-Niveau wieder häufig."},
+      {f:"Bei dieser Sweschnikow-Sizilianer-Variante zieht Schwarz früh mit ...e5.", a:["1.e4 c5 2.Sf3 Sc6 3.d4 cxd4 4.Sxd4 Sf6 5.Sc3 e5","Französische Tarrasch","Caro-Kann Vorstoß","Wing-Gambit"], r:0, e:"Sweschnikow-Sizilianer: ...e5 ist der Markenzug – Schwarz akzeptiert eine Schwäche auf d5 für aktives Figurenspiel."}
+    ]
+  },
+  taktik: {
+    200: [
+      {f:"Wenn eine Figur zwei gegnerische Figuren gleichzeitig angreift, heißt das so.", a:["Spieß","Gabel","Doppelschlag","Pin"], r:1, e:"Gabel: ein Angriff auf zwei Ziele. Besonders berüchtigt: die Springergabel."},
+      {f:"Diese Figur ist berüchtigt für effektive Gabeln auf König und Dame.", a:["Springer","Turm","Läufer","Bauer"], r:0, e:"Der Springer setzt oft die schmerzhaftesten Gabeln – z. B. auf c7, e7, f7."},
+      {f:"Wenn eine Figur eine andere fesselt, sodass diese sich nicht bewegen kann (oder darf), heißt das so.", a:["Gabel","Pin / Fesselung","Spieß","Sperre"], r:1, e:"Fesselung: eine Figur bedroht ein Ziel hinter einer feindlichen Figur, die sich nicht wegziehen darf."},
+      {f:"Wenn beim Wegziehen einer Figur ein Schach von einer anderen entdeckt wird, heißt das so.", a:["Doppelschach","Abzugsschach","Springerangriff","Direktschach"], r:1, e:"Abzugsschach: man zieht eine Figur weg und 'entdeckt' damit ein Schach einer anderen."},
+      {f:"Wenn ein Zug zwei Drohungen gleichzeitig erzeugt, nennt man das …", a:["Doppelangriff","Sperre","Pin","Räumung"], r:0, e:"Doppelangriff: ein Zug bedroht zwei Ziele – Grundmotiv jeder Taktik. Gabel und Spieß sind Spezialfälle."}
+    ],
+    400: [
+      {f:"Wenn ein Angriff auf eine wertvolle Figur diese zwingt, sich zu bewegen und dabei eine schwächere preiszugeben, ist das ein …", a:["Spieß","Gabel","Pin","Zwickmühle"], r:0, e:"Spieß: erst die wertvolle Figur, dahinter die schwächere – umgekehrtes Pin-Prinzip."},
+      {f:"Eine Kombination aus Schach und Abzugsschach in einem Zug heißt so.", a:["Doppelschach","Abzugsschach","Direktschach","Schachecho"], r:0, e:"Doppelschach: zwei Figuren geben gleichzeitig Schach – der König muss ziehen!"},
+      {f:"Bei einer Gabel auf König und Turm spricht man oft vom …", a:["Familienschach","Königsmatt","Schachtreppe","Königsmühle"], r:0, e:"Familienschach: Springergabel auf König und Turm (oder König und Dame) – der Klassiker."},
+      {f:"Wenn der Gegner durch Wiederholung von Schachgeboten ein Remis erzwingt, heißt das …", a:["Dauerschach","Patt","Mühle","Ewiges Schach"], r:3, e:"Ewiges Schach (auch Dauerschach) führt durch dreimalige Stellungswiederholung zu Remis."},
+      {f:"Wenn eine Figur eine andere bewacht, kann das hier passieren, sobald die Bewachung aufgehoben wird.", a:["Hängende Figur","Schwebende Linie","Lockerer Pfad","Vergessener Bauer"], r:0, e:"Hängende Figur (engl. 'hanging piece'): ungeschützt – auch bei einem Tausch des Verteidigers."},
+      {f:"Diese taktische Idee räumt eigene Figuren aus dem Weg, um eine Linie zu öffnen.", a:["Räumung","Linienzug","Befreiung","Sperre"], r:0, e:"Räumungsopfer: man opfert eine Figur, um eine Linie/Diagonale für eine stärkere Figur zu öffnen."}
+    ],
+    600: [
+      {f:"Diese taktische Idee zwingt eine Figur weg von einem wichtigen Verteidigungspunkt.", a:["Ablenkung","Anziehung","Räumung","Blockade"], r:0, e:"Ablenkung: gegnerische Figur wird gezwungen, ihren wichtigen Posten zu verlassen."},
+      {f:"Diese taktische Idee zieht eine gegnerische Figur auf ein gefährliches Feld.", a:["Anziehung","Ablenkung","Vertreibung","Lockung"], r:0, e:"Anziehung (auch 'Lockung'): gegnerische Figur wird auf ein verwundbares Feld gezogen."},
+      {f:"Bei diesem Mattbild kontrolliert ein Turm/Dame eine ganze Reihe und der König ist eingesperrt.", a:["Grundreihenmatt","Anastasia","Erstickte Matt","Boden-Matt"], r:0, e:"Grundreihenmatt: König von eigenen Bauern eingesperrt, Turm/Dame auf der Grundreihe = Matt."},
+      {f:"Wer führte Schwarz in der berühmten 'Unsterblichen Partie' (London 1851) gegen Anderssen?", a:["Adolf Anderssen","Lionel Kieseritzky","Howard Staunton","Paul Morphy"], r:1, e:"Anderssen–Kieseritzky, London 1851: Anderssen opferte beide Türme und die Dame und setzte mit nur drei Leichtfiguren matt."},
+      {f:"Diese taktische Konfiguration entsteht, wenn Turm und Läufer/Springer abwechselnd Schach geben.", a:["Mühle / Zwickmühle","Schaukel","Familie","Pendel"], r:0, e:"Zwickmühle: Abzugsschach im Wechsel – sie kann den Gegner Stein für Stein abräumen."},
+      {f:"Das wichtigste Schwächefeld in der schwarzen Stellung in der Eröffnung.", a:["a7","f7","h7","b7"], r:1, e:"f7 – nur vom König gedeckt, daher Ziel von Schäfermatt, Italienisch-Falle u.a."}
+    ],
+    800: [
+      {f:"Welche Figur ist wegen ihrer Sprungfähigkeit besonders berüchtigt für Gabeln auf zwei Ziele?", a:["Springer","Turm","Läufer","Bauer"], r:0, e:"Der Springer kann nicht durch Bauern oder Figuren blockiert werden – Gabeln auf c7, e7, f7 sind klassische Anfängerfallen."},
+      {f:"Bei welchem klassischen Mattbild gibt die Dame auf h7, unterstützt durch einen Läufer auf der b1–h7-Diagonale, das entscheidende Schach?", a:["Greco-Matt","Boden-Matt","Anastasia-Matt","Damiano-Matt"], r:0, e:"Greco-Matt: Dame auf h7 mit Läufer-Unterstützung auf der langen Diagonale – benannt nach Gioachino Greco (frühes 17. Jh.)."},
+      {f:"Bei diesem Mattbild gibt ein Läufer auf h7 mit Damenunterstützung das Schach.", a:["Lasker-Opfer","Boden-Matt","Schäfermatt","Greco-Matt"], r:0, e:"Lasker-Doppelläuferopfer (auf g7/h7) – berühmt aus Lasker–Bauer 1889."},
+      {f:"Bei diesem Matt steht der schwarze König auf der Grundreihe, und die schwarzen Bauern sind 'aufgespießt'.", a:["Boden-Matt","Anastasia","Erstickte","Karpov-Matt"], r:0, e:"Boden-Matt: Zwei Läufer auf den langen Diagonalen + Mattbild auf der Grundreihe."},
+      {f:"Bei diesem Matt steht der König auf h8, gefährdet durch Sg6+ und Tg8+ kombiniert.", a:["Anastasia","Boden","Greco","Erstickte"], r:0, e:"Anastasia-Matt: Springer auf e7/g6, Turm auf h-Linie – berühmtes Mattbild."},
+      {f:"Was bedeutet 'Zwischenzug' (auch 'in-between')?", a:["Ein Zug, der nichts bewirkt","Ein Zug, der eine erwartete Antwort einschiebt","Ein Zugzwang","Eine Mehrfachdrohung"], r:1, e:"Zwischenzug ('Zwischenzug', engl. 'in-between'): überraschender Zug zwischen erwarteten Tausch-Zügen."}
+    ],
+    1000: [
+      {f:"Bei diesem Matt setzt der Springer auf f7 oder h7, der König ist vom eigenen Material erstickt.", a:["Erstickte Matt","Bodens Matt","Anastasias Matt","Damiano-Matt"], r:0, e:"Erstickte Matt: oft Sf7# nach Damenopfer auf c2/e8 – ein Klassiker des Lehrbuchs."},
+      {f:"Wie nannte Aaron Nimzowitsch zwei verbundene Türme auf der 7. (bzw. 2.) Reihe?", a:["'Schweine auf der 7. Reihe'","'Wölfe auf der Lauer'","'Doppeltürme'","'Tarrasch-Türme'"], r:0, e:"Nimzowitsch prägte den Begriff 'Schweine auf der siebten Reihe' – zwei verdoppelte Türme dort sind oft entscheidend."},
+      {f:"Wie nennt man eine Stellung, in der eine wertvolle Figur eingeklemmt wird und keine Fluchtfelder mehr hat?", a:["Figurenfang (z.B. Damenfang)","Räumung","Ablenkung","Pin"], r:0, e:"Figurenfang: gegnerische Figur wird gefangen, weil ihr Fluchtfelder fehlen – häufig die Dame nach einem zu frühen Ausflug."},
+      {f:"Welche taktische Idee bedeutet, eigene Linien gezielt zu blockieren, um Felder zu kontrollieren?", a:["Sperre/Blockade","Räumung","Ablenkung","Lockung"], r:0, e:"Sperre/Blockade: aktive Verteidigung durch Besetzen kritischer Felder (Nimzowitsch-Konzept)."},
+      {f:"Welcher Spieler galt als 'Magier von Riga' und Meister taktischer Opfer?", a:["Tigran Petrosjan","Mikhail Tal","Anatoli Karpow","Bobby Fischer"], r:1, e:"Mikhail Tal – Weltmeister 1960, berüchtigt für unergründliche Opfer."},
+      {f:"Welche taktische Wendung beschreibt 'Petrosjan-Opfer' am besten?", a:["Aktives Springer-Opfer","Defensives Tausch-Opfer (oft Qualitätsopfer)","Damenfang","Königsattacke"], r:1, e:"Petrosjan war bekannt für strategische Qualitätsopfer (Turm gegen Leichtfigur) zur Verteidigung."}
+    ]
+  },
+  endspiel: {
+    200: [
+      {f:"Diese Endspielfigur wird aufgewertet, wenn sie einen Freibauern unterstützt.", a:["König","Springer","Läufer","Turm"], r:0, e:"Im Endspiel ist der König eine starke Figur und sollte aktiv sein."},
+      {f:"Diese Mindestkombination reicht eindeutig zum Mattsetzen.", a:["König und Springer","König und Läufer","König und Turm","Zwei Bauern"], r:2, e:"König + Turm = Standard-Matt; K + S oder K + L allein reicht nicht."},
+      {f:"Diese Figur ist im Endspiel oft stärker als der Springer (offene Stellung).", a:["Bauer","Läufer","Turm","Dame"], r:1, e:"In offenen Stellungen mit Spiel auf beiden Flügeln zeigt der Läufer seine Stärke (Reichweite!)."},
+      {f:"Diese Figur ist im Endspiel oft stärker als der Läufer (geschlossene Stellung).", a:["Bauer","Springer","Turm","Dame"], r:1, e:"In geschlossenen Stellungen mit fixierten Bauern findet der Springer mehr Auswege."},
+      {f:"Wenn beide Spieler nur Könige übrig haben, endet die Partie so.", a:["Weiß gewinnt","Schwarz gewinnt","Remis","Unentscheidbar"], r:2, e:"K gegen K = Materialremis."}
+    ],
+    400: [
+      {f:"Was ist ein 'Freibauer'?", a:["Ein Bauer ohne Gegner auf seiner Linie und Nachbarlinien","Ein Bauer, der schon gezogen hat","Ein Bauer am Brettrand","Ein König-Bauer"], r:0, e:"Freibauer: kein gegnerischer Bauer auf seiner Linie oder den Nachbarlinien – kann ungehindert zur Umwandlung."},
+      {f:"Diese Bauern-Endspielregel sagt: Steht der eigene König direkt vor seinem Freibauern, ist es oft …", a:["Patt","Gewinn","Remis","Egal"], r:1, e:"Bauer mit König-Vorhut auf der 6. Reihe (für Weiß) gewinnt fast immer."},
+      {f:"Bei dieser typischen Konstellation hat 'der Bauer auf b oder h' einen Endspielvorteil.", a:["Falsche Ecke","Festung","Doppelbauer","Gegenüberstellung"], r:0, e:"Falsche Ecke: König + Läufer der falschen Farbe + Randbauer → Remis trotz Mehrmaterial."},
+      {f:"Im Endspiel bewegt man den König oft so weit wie möglich nach vorne. Das nennt man …", a:["Königsmarsch","Königsspaziergang","Königsattacke","Aktivierung des Königs"], r:3, e:"Im Endspiel ist der König eine kämpfende Figur – die Aktivierung ist oft entscheidend."},
+      {f:"Welches Endspiel ist berühmt-berüchtigt für seine Schwierigkeit – obwohl Mehrmaterial existiert?", a:["K + L + S gegen K","K + 2L gegen K","K + 2S gegen K","K + T gegen K"], r:0, e:"K + L + S gegen K ist mattsetzbar, aber benötigt bis zu 33 Züge – Trainingsklassiker."},
+      {f:"Bei diesem Doppelbauern-Endspiel kann nicht einfach nach vorne gerückt werden.", a:["Weil sie sich gegenseitig blockieren","Weil sie schwächer sind","Weil sie illegal sind","Weil sie vom König geblockt werden"], r:0, e:"Doppelbauern (zwei eigene Bauern auf einer Linie) blockieren sich gegenseitig im Vorrücken."}
+    ],
+    600: [
+      {f:"Was bedeutet 'Opposition' im Königs-Endspiel?", a:["Die Königer stehen einander gegenüber, einer hat Zugzwang","Beide Könige greifen denselben Bauern an","Ein König steht im Schach","Die Bauern sind blockiert"], r:0, e:"Opposition: zwei Felder Abstand zwischen den Königen, Gegner muss zuerst weichen – Schlüsselbegriff."},
+      {f:"Welche Regel gilt für 'Bauer + König gegen König' im Bauernendspiel mit a-/h-Linien-Bauern?", a:["Immer Gewinn","Immer Remis","Manchmal Remis (falsche Ecke)","Immer Patt"], r:2, e:"Wenn der Verteidiger-König auf das Umwandlungsfeld kommt, ist es Remis (klassisches a-/h-Linien-Endspiel)."},
+      {f:"Bei dieser Aussicht im T-gegen-T-Endspiel ist Remis fast garantiert.", a:["Aktive Verteidigung","Passive Verteidigung","Lucena-Stellung","Philidor-Stellung"], r:3, e:"Philidor-Stellung: Verteidiger-König vor dem Bauern, eigener Turm auf der 3. Reihe – Remis-Verteidigung."},
+      {f:"Bei dieser Konstellation gewinnt der Spieler mit dem Mehrbauern fast immer im T-Endspiel.", a:["Lucena","Philidor","Berliner","Vancura"], r:0, e:"Lucena-Stellung: Mehrbauer-Endspiel im T-Endspiel mit König vor dem Bauern – Brücken-Technik gewinnt."},
+      {f:"Welcher Bauer im Bauernendspiel hat einen besonderen Status – oft besser als ein normaler Mehrbauer?", a:["Doppelbauer","Geschützter Freibauer","Isolanibauer","Randbauer"], r:1, e:"Geschützter Freibauer: ein Freibauer, gestützt von einem eigenen Bauern – fast unaufhaltbar."},
+      {f:"Wie viele Felder darf ein König maximal pro Zug ziehen?", a:["Eins","Zwei","Drei","Vier"], r:0, e:"Auch im Endspiel gilt: König bewegt sich nur ein Feld pro Zug, in jede Richtung."}
+    ],
+    800: [
+      {f:"In dieser klassischen Studie gewinnt Weiß durch verblüffende Königsmanöver.", a:["Réti-Studie","Saavedra-Studie","Troitzky-Studie","Korolkov-Studie"], r:0, e:"Réti-Studie 1921: Weißer König läuft 'in zwei Diagonalen' und holt Bauern und Läufer ein."},
+      {f:"Bei dieser bekannten Endspiel-Studie wird ein Bauer in einen Turm umgewandelt – nicht in eine Dame.", a:["Saavedra-Studie","Réti","Lasker-Endspiel","Karpow-Studie"], r:0, e:"Saavedra-Studie 1895: Umwandlung in Turm statt Dame, um Patt zu vermeiden – Klassiker."},
+      {f:"Welche Regel hilft beim Bauern-Endspiel: 'Der Bauer geht in die Quadrat'?", a:["Quadratregel","Berliner Regel","Horwitz-Regel","Tarrasch-Regel"], r:0, e:"Quadratregel: Der König muss ins gedachte Quadrat des Bauern, sonst läuft der Bauer durch."},
+      {f:"Welche Endspielregel besagt 'Türme gehören hinter Freibauern'?", a:["Tarrasch-Regel","Lucena-Regel","Steinitz-Regel","Capablanca-Regel"], r:0, e:"Tarrasch-Regel: Ein Turm hinter einem Freibauern – egal ob eigener oder gegnerischer – ist meist optimal."},
+      {f:"Welcher kubanische Weltmeister (1921–1927) gilt als Vorbild klarer und natürlicher Endspielführung?", a:["Karpow","Capablanca","Smyslow","Botwinnik"], r:1, e:"José Raúl Capablanca (1888–1942), 3. Schachweltmeister – berühmt für klare, fast intuitive Endspieltechnik."},
+      {f:"Wer nutzte die 'Festung' als Verteidigungsidee bei materiellem Nachteil?", a:["Anand","Karpow","Korchnoi","Petrosjan"], r:3, e:"Petrosjan war Meister der Festungen – Verteidigung mit blockierten Linien."}
+    ],
+    1000: [
+      {f:"Wer veröffentlichte 'Endspiel: Theorie und Praxis' (1957) als Standardwerk?", a:["Yuri Awerbach","Reuben Fine","Mark Dvoretsky","André Chéron"], r:0, e:"Awerbachs vierbändiges Endspiel-Werk gilt bis heute als Klassiker."},
+      {f:"Was bezeichnet die 'Berliner Mauer' im Endspiel?", a:["Eine Spanisch-Variante","Karpows Festung","Tarrasch-Plan","Endspielbrücke"], r:0, e:"Berliner Mauer: Spanisch-Variante 1.e4 e5 2.Sf3 Sc6 3.Lb5 Sf6 4.0–0 Sxe4 – führt schnell ins Endspiel."},
+      {f:"Welcher Endspielcomputer-Datenbankname ist berühmt – mit allen 7-Steiner-Endspielen?", a:["Lomonosov-Tablebases","Stockfish","Komodo","Houdini"], r:0, e:"Lomonosov-Tablebases (2012): alle Endspiele bis 7 Figuren komplett gelöst."},
+      {f:"Wie heißt das mehrbändige Standardwerk, das Mark Dvoretsky 2003 zum Endspiel veröffentlichte?", a:["Dvoretsky's Endgame Manual","Schule der Schachtechnik","Mein System","Endspielkunst"], r:0, e:"'Dvoretsky's Endgame Manual' (2003) – modernes Standardwerk für Endspieltraining auf Turnierniveau."},
+      {f:"Wer forschte umfassend zu 'K + 2S gegen K + Bauer' und fand Mattgewinn-Manöver?", a:["Troitzky","Saavedra","Tarrasch","Berger"], r:0, e:"Aleksei Troitzky: russischer Studienkomponist und Theoretiker des K + 2S-Endspiels."},
+      {f:"Wie heißen die entscheidenden Felder vor einem Bauern, die der König betreten muss, um den Bauern zur Umwandlung zu bringen?", a:["Schlüsselfelder","Königsfelder","Sicherheitsfelder","Quadratfelder"], r:0, e:"Schlüsselfelder ('key squares'): Im Bauernendspiel garantiert die Kontrolle dieser Felder durch den eigenen König den Gewinn."}
+    ]
+  },
+  geschichte: {
+    200: [
+      {f:"Diese Bezeichnung trägt der erste offizielle Schachweltmeister.", a:["Steinitz","Lasker","Capablanca","Morphy"], r:0, e:"Wilhelm Steinitz – erster offiziell anerkannter Weltmeister 1886."},
+      {f:"In diesem Land wurde Schach (in seiner heutigen Form) wahrscheinlich um 600 n. Chr. erfunden.", a:["China","Indien","Persien","Spanien"], r:1, e:"Schach entstand vermutlich in Indien als 'Chaturanga'."},
+      {f:"Diese Figur war im persischen 'Shatranj' der Vorgänger der Dame – aber viel schwächer.", a:["Hofnarr","Ferz (Berater)","Wesir-König","Zauberer"], r:1, e:"Ferz: zog nur ein Feld diagonal – die heutige Dame ist viel mächtiger."},
+      {f:"Diese Sportart hat dieselbe Brettgröße wie Schach – 8×8 Felder.", a:["Backgammon","Dame","Mühle","Go"], r:1, e:"Dame nutzt das gleiche 8×8-Brett – nur die schwarzen Felder werden bespielt."},
+      {f:"Mit ihm verbindet man Schach in Russland heute kulturell besonders stark.", a:["Wladimir Putin","Garri Kasparow","Wladimir Kramnik","Aleksandr Pushkin"], r:1, e:"Garri Kasparow – einer der berühmtesten Schachspieler aller Zeiten, jetzt politisch aktiv."}
+    ],
+    400: [
+      {f:"Diese Spielerin wurde 1991 als jüngste Großmeisterin aller Zeiten anerkannt.", a:["Judith Polgar","Susan Polgar","Hou Yifan","Vera Menchik"], r:0, e:"Judith Polgar (Ungarn): GM-Titel mit 15 Jahren, 4 Monaten – brach Bobby Fischers Rekord."},
+      {f:"Dieser Weltmeister war zugleich Mathematiker und entwickelte ein 'Lasker-Lock' im Endspiel.", a:["Capablanca","Emanuel Lasker","Botwinnik","Aljechin"], r:1, e:"Emanuel Lasker: Weltmeister 1894–1921, längster Regent, auch berühmter Mathematiker."},
+      {f:"Dieser Weltmeister wurde 1972 in Reykjavík berühmt – das 'Match des Jahrhunderts'.", a:["Karpow","Kasparow","Bobby Fischer","Spasski"], r:2, e:"Bobby Fischer schlug Boris Spasski 1972 – Schach als Symbol des Kalten Krieges."},
+      {f:"Dieser US-Amerikaner gilt als 'Genie des 19. Jahrhunderts' und besiegte fast alle europäischen Meister 1858/59.", a:["Howard Staunton","Paul Morphy","Adolf Anderssen","Wilhelm Steinitz"], r:1, e:"Paul Morphy: jung, blendend brillant, aber zog sich nach 1859 zurück und verschwand aus dem Schach."},
+      {f:"Diese Figur ist nach einem berühmten 19.-Jahrhundert-Schachspieler benannt.", a:["Morphy-Falle","Staunton-Figur","Steinitz-Bauer","Anderssen-Damen"], r:1, e:"Howard Staunton: er half 1849 die Standardform der heutigen Schachfiguren zu etablieren – 'Staunton-Figuren'."},
+      {f:"Dieser Schachweltmeister starb auf seinem Hotelzimmer 1946 – mitten im Spiel.", a:["Aljechin","Capablanca","Lasker","Botwinnik"], r:0, e:"Alexander Aljechin: vierter Weltmeister, starb 1946 in Estoril (Portugal) – die Umstände sind ungeklärt."}
+    ],
+    600: [
+      {f:"In welchem Jahr wurde der Schachweltmeister-Titel erstmals offiziell verliehen?", a:["1851","1886","1896","1910"], r:1, e:"1886: Steinitz schlug Zukertort und wurde zum ersten offiziellen Weltmeister erklärt."},
+      {f:"Wer war der erste Weltmeister aus der Sowjetunion?", a:["Mikhail Tal","Mikhail Botwinnik","Wassily Smyslow","Anatoli Karpow"], r:1, e:"Mikhail Botwinnik gewann 1948 den 'Match-Turnier'-Modus – Beginn der sowjetischen Dominanz."},
+      {f:"Wie viele Spielerinnen und Spieler nahmen am ersten internationalen Schachturnier London 1851 teil?", a:["8","16","32","64"], r:1, e:"London 1851: 16 Teilnehmer im K.O.-System – Anderssen siegte."},
+      {f:"In welchem Jahr besiegte 'Deep Blue' Garri Kasparow im klassischen Match?", a:["1995","1996","1997","1999"], r:2, e:"1997: Deep Blue gewann das zweite Match – die erste Niederlage eines amtierenden Weltmeisters gegen einen Computer."},
+      {f:"Wer gilt als Begründer der modernen Schach-Stellungstheorie?", a:["Anderssen","Steinitz","Morphy","Tarrasch"], r:1, e:"Wilhelm Steinitz: 'positionelle Theorie' – Verteidigung, Schwächen, kleine Vorteile akkumulieren."},
+      {f:"Wer schrieb 'Mein System' – ein Standardwerk der Schachtheorie?", a:["Aaron Nimzowitsch","Siegbert Tarrasch","Akiba Rubinstein","Emanuel Lasker"], r:0, e:"Nimzowitsch: 'Mein System' (1925) revolutionierte das Verständnis von Strategie und Schwächen."}
+    ],
+    800: [
+      {f:"Wer wurde 1985 mit 22 Jahren bis dato jüngster klassischer Schachweltmeister – ein Rekord, der erst 2024 gebrochen wurde?", a:["Magnus Carlsen","Garri Kasparow","Bobby Fischer","Anatoli Karpow"], r:1, e:"Garri Kasparow gewann den Titel 1985 mit 22 Jahren gegen Karpow. Gukesh Dommaraju brach den Rekord 2024 mit 18 Jahren."},
+      {f:"Welcher Spieler erreichte 2014 als erster eine Live-Elo über 2880?", a:["Magnus Carlsen","Fabiano Caruana","Wishy Anand","Hikaru Nakamura"], r:0, e:"Magnus Carlsen: 2882 (Mai 2014) – die höchste je gemessene Elo-Zahl."},
+      {f:"Welcher Großmeister wurde als 'Beast from Baku' bekannt?", a:["Garri Kasparow","Wladimir Akopian","Teimour Radjabov","Alexander Grischuk"], r:0, e:"Garri Kasparow wurde in Baku (Aserbaidschan) geboren – aggressiver Stil = 'Beast from Baku'."},
+      {f:"Wer gewann das Schach-WM-Match 1972 (Spasski – Fischer)?", a:["Spasski","Fischer","Unentschieden","Abgesagt"], r:1, e:"Bobby Fischer gewann 12,5 zu 8,5 in Reykjavík."},
+      {f:"Welche Spielerin war ab 1927 die erste offizielle Schach-Weltmeisterin der Frauen?", a:["Vera Menchik","Lyudmila Rudenko","Olga Rubtsova","Nona Gaprindashvili"], r:0, e:"Vera Menchik (1906–1944): Frauen-Weltmeisterin von 1927 bis zu ihrem Tod bei einem deutschen Luftangriff auf London 1944."},
+      {f:"Wer war die erste Frau, die offiziell den Großmeistertitel (GM, nicht WGM) erreichte?", a:["Susan Polgar","Maja Tschiburdanidze","Nona Gaprindashvili","Judith Polgar"], r:2, e:"Nona Gaprindashvili: 1978 GM-Titel (offen) – als erste Frau."}
+    ],
+    1000: [
+      {f:"Welcher Weltmeister regierte am längsten als amtierender Champion?", a:["Lasker (27 Jahre)","Karpow (10 Jahre)","Capablanca (6 Jahre)","Carlsen (10 Jahre)"], r:0, e:"Emanuel Lasker: Weltmeister von 1894 bis 1921 = 27 Jahre."},
+      {f:"Wer gewann das Schach-Olympia 2024 in Budapest (offene Klasse)?", a:["Indien","USA","China","Russland"], r:0, e:"Indien: zum ersten Mal Olympiasieger 2024 (offen + Frauen) – durch Gukesh, Praggnanandhaa u. a."},
+      {f:"Wer wurde 2024 Schachweltmeister im klassischen Format?", a:["Magnus Carlsen","Ding Liren","Gukesh Dommaraju","Ian Nepomniachtchi"], r:2, e:"Gukesh Dommaraju (Indien): jüngster klassischer Weltmeister aller Zeiten – 18 Jahre alt (Dezember 2024)."},
+      {f:"In welchem Jahr wurde das berühmte WM-Marathon-Match Karpow vs. Kasparow nach 48 Partien abgebrochen?", a:["1981","1984/85","1986","1990"], r:1, e:"Das Match 1984/85 in Moskau wurde nach 5 Monaten und 48 Partien beim Stand 5:3 für Karpow von FIDE-Präsident Campomanes abgebrochen – eine bis heute umstrittene Entscheidung."},
+      {f:"Wann wurde die FIDE (Schach-Weltverband) gegründet?", a:["1900","1924","1946","1972"], r:1, e:"FIDE: gegründet 1924 in Paris – heute 200+ Mitgliedsländer."},
+      {f:"Welche Frau erreichte als erste die Top 10 der allgemeinen Weltrangliste?", a:["Judith Polgar","Hou Yifan","Susan Polgar","Maja Tschiburdanidze"], r:0, e:"Judith Polgar: bis Platz 8 in der absoluten Weltrangliste – einzige Frau bisher in den Top 10."}
+    ]
+  },
+  strategie: {
+    200: [
+      {f:"Bei dieser Stellung ist man besonders verwundbar – die Königsstellung ohne Bauernabschirmung.", a:["Offene Königsstellung","Geschlossene Stellung","Symmetrische Stellung","Bauernkette"], r:0, e:"Eine offene Königsstellung lädt zum Angriff ein – man muss aktiv verteidigen oder rochieren."},
+      {f:"Die Mitte des Brettes (e4, d4, e5, d5) heißt …", a:["Außenbereich","Zentrum","Königsflügel","Damenflügel"], r:1, e:"Das Zentrum ist strategisch zentral: Wer es kontrolliert, hat mehr Optionen."},
+      {f:"Diese Felder gehören zum Königsflügel.", a:["a–c","d–e","e–h","f–h"], r:3, e:"Königsflügel: f-, g-, h-Linie. Damenflügel: a-, b-, c-Linie. Zentrum: d–e."},
+      {f:"Diese Felder gehören zum Damenflügel.", a:["a–c","d–e","e–h","f–h"], r:0, e:"Damenflügel: a-, b-, c-Linie."},
+      {f:"Mit diesem Manöver bringt der Läufer auf die lange Diagonale (z.B. nach Lg2, Sg1–f3, b2–b3, Lc1–b2).", a:["Fianchetto","Pirouette","Doppellauf","Diagonalmarsch"], r:0, e:"Fianchetto: Läufer auf b2/g2 (oder b7/g7) – stark auf der langen Diagonale."}
+    ],
+    400: [
+      {f:"Ein Bauer ohne benachbarte eigene Bauern auf den Nachbarlinien heißt …", a:["Doppelbauer","Isolani","Freibauer","Randbauer"], r:1, e:"Isolani: ein Bauer ohne 'Familie' – Schwäche, aber oft auch Aktivität dahinter."},
+      {f:"Zwei Bauern derselben Farbe auf einer Linie heißen …", a:["Doppelbauer","Isolani","Freibauer","Bauernkette"], r:0, e:"Doppelbauer: oft Schwäche, weil sie sich gegenseitig nicht decken können."},
+      {f:"Eine Reihe verbundener Bauern, die sich gegenseitig decken, heißt …", a:["Bauernkette","Bauernrolle","Bauernzug","Bauernmühle"], r:0, e:"Bauernkette: stützt sich gegenseitig, schafft Felder und Schwächen."},
+      {f:"Welche Felder werden in der Bauernkette c2-d3-e4 nicht durch Bauern kontrolliert (vor d4)?", a:["d4","f5","b3","e3"], r:0, e:"d4 ist das Schlüsselfeld vor der Kette – Schwäche, an der Schwarz häufig 'sägt'."},
+      {f:"Bei diesem Konzept stellt eine Figur eine wichtige Diagonale, Linie oder ein Feld zu.", a:["Blockade","Aktivität","Förderung","Vertrauen"], r:0, e:"Blockade (Nimzowitsch): eine eigene Figur sperrt einen gegnerischen Bauern – stark im Stellungsspiel."},
+      {f:"Ein 'Außenposten' im Schach ist …", a:["Ein gut gestütztes, vorgerücktes Feld","Eine Eckfigur","Ein Bauer am Rand","Ein König-Bauer"], r:0, e:"Außenposten: ein Feld, das von eigenen Bauern gestützt ist – ideal für einen Springer."}
+    ],
+    600: [
+      {f:"Welche Schwäche entsteht meist nach 1.e4 e6 2.d4 d5 (Französisch) für Schwarz?", a:["c8-Läufer schlecht entwickelt","Königssicherheit fehlt","Zu viele Türme","Zu wenig Bauern"], r:0, e:"Der c8-Läufer ist der 'schlechte Läufer' der Französischen – durch eigene Bauern eingeklemmt."},
+      {f:"Wo gehört nach Tarrasch ein Turm im Endspiel hin?", a:["Vor den Freibauern","Hinter die Freibauern (eigene wie gegnerische)","Auf die Grundreihe","Auf den Königsflügel"], r:1, e:"Tarrasch-Regel: 'Türme gehören hinter Freibauern' – sie unterstützen den eigenen Bauern oder bremsen den gegnerischen."},
+      {f:"Bei welcher Mittelspiel-Idee zerschlägt man die gegnerische Bauernmehrheit?", a:["Minoritätsangriff","Zentralangriff","Königsstoß","Diagonalstoß"], r:0, e:"Minoritätsangriff: weniger Bauern greifen mehr Bauern an – um Schwächen zu erzeugen (Carlsbad-Struktur)."},
+      {f:"Was ist eine 'Verlagerung' im strategischen Sinn?", a:["Wechsel des Angriffs auf einen anderen Brettteil","Tausch der Damen","Rochade","Bauern-Doppelschritt"], r:0, e:"Strategie: wenn der Gegner ein Brettteil verteidigt, verlagert man den Angriff (Capablanca-Konzept)."},
+      {f:"Welche Faustregel hilft im Mittelspiel mit ungleichen Läufern?", a:["Greift an, wer das 'richtige' Quadrat hat","Greift an, wer die meisten Bauern hat","Greift an, wer den Damenflügel hält","Greift an, wer die längste Linie hat"], r:0, e:"Ungleichfarbige Läufer im Mittelspiel = 'Angriff hat das letzte Wort'. Im Endspiel oft Remis."},
+      {f:"Was bedeutet 'guter Läufer' in der Strategie?", a:["Eigene Bauern stehen auf Feldern der anderen Farbe als der Läufer","Der Läufer steht am Rand","Der Läufer ist gefesselt","Der Läufer hat noch nicht gezogen"], r:0, e:"Guter Läufer: die eigenen Bauern blockieren ihn nicht, weil sie auf Feldern der entgegengesetzten Farbe stehen – maximale Beweglichkeit."}
+    ],
+    800: [
+      {f:"Welche strukturelle Schwäche akzeptiert Schwarz im Sweschnikow-Sizilianer für aktives Figurenspiel?", a:["Schwaches Feld d5","Doppelbauer auf der c-Linie","Schlechter Läufer auf c8","Offene h-Linie"], r:0, e:"Sweschnikow (...e5): Schwarz akzeptiert das schwache Feld d5 und kämpft mit aktiven Figuren auf den dunklen Feldern."},
+      {f:"Welche Stellung beschreibt 'Hängende Bauern'?", a:["c4 + d4 ohne Bauernstütze daneben","Doppelbauer auf der h-Linie","Eingesperrte Türme","Festgelaufene Bauern"], r:0, e:"Hängende Bauern: c4+d4 (oder c5+d5) ohne benachbarte Bauern – dynamisch, aber schwach."},
+      {f:"Welche Idee folgt aus dem 'Carlsbad-Strukturen'-Konzept?", a:["Minoritätsangriff am Damenflügel","Königsfront-Attacke","Damen-Tausch","Bauernopfer in der Mitte"], r:0, e:"Carlsbad-Bauernstruktur (1.d4 d5 2.c4 c6 / mit Bauern auf c3+d4 vs. c6+d5) → Minoritätsangriff von Weiß."},
+      {f:"Wie nennt man ein vorgerücktes, von eigenen Bauern gestütztes Feld, auf dem ein Springer ideal steht?", a:["Außenposten","Festung","Bauernkette","Königsfeld"], r:0, e:"Außenposten: vorgerücktes Feld, das nicht mehr von gegnerischen Bauern angegriffen werden kann – ideal für Springer."},
+      {f:"Was ist eine 'positionelle Drohung'?", a:["Eine Drohung, die Stellung zu verbessern, nicht zu schlagen","Eine direkte Materialgewinn-Drohung","Eine Damen-Drohung","Eine Schach-Drohung"], r:0, e:"Positionelle Drohung: man droht, ein Feld zu kontrollieren oder eine Linie zu öffnen – ohne Material."},
+      {f:"Welche Idee verfolgt Karpow im Endspiel typischerweise?", a:["Aktive Türme","Maximaler Druck mit minimalen Mitteln","Schnelle Mattangriffe","Damenflügelopfer"], r:1, e:"Anatoli Karpow: 'der Anaconda' – minimaler Druck, der den Gegner langsam erstickt."}
+    ],
+    1000: [
+      {f:"Was beschreibt das 'Prinzip der zwei Schwächen' im Endspiel und Mittelspiel?", a:["Mit einer Schwäche kann man oft halten, mit zwei nicht","Doppelbauern sind immer schwach","Zwei Türme sind besser als eine Dame","König und Springer sind schwach"], r:0, e:"Capablanca/Aljechin-Prinzip: Mit einer Schwäche verteidigt der Gegner – mit zwei kann er nicht beide decken."},
+      {f:"Was war Wilhelm Steinitz' bahnbrechender Beitrag zur Strategie?", a:["Romantische Opfer","Akkumulation kleiner Vorteile","Endspielregeln","Eröffnungsspielraum"], r:1, e:"Steinitz: 'positionelle' Schule – kleine Vorteile sammeln, Verteidigung als legitime Methode."},
+      {f:"Welche Idee verfolgt Nimzowitschs 'Überdeckung'-Konzept?", a:["Mehr Verteidiger als nötig auf einem Schlüsselfeld","Doppelter Angriff","Türme verdoppeln","Damen-Tausch"], r:0, e:"Überdeckung (Nimzowitsch): Schlüsselfelder doppelt und dreifach decken – nicht reaktiv, sondern proaktiv."},
+      {f:"Welcher strategische Stil prägte die 'sowjetische Schule'?", a:["Spekulative Opfer","Tiefe Vorbereitung + Universalität","Endspielfokus","Eröffnungsfallen"], r:1, e:"Sowjetische Schule (Botwinnik): tiefe Hausanalyse, Universalstil, Anpassung an jeden Gegner."},
+      {f:"Was bedeutet 'Prophylaxe' bei Petrosjan?", a:["Vorbeugen gegnerischer Pläne","Kombinationsverhinderung","Königsangriff","Damen-Manöver"], r:0, e:"Prophylaxe: bevor man eigene Pläne durchzieht, verhindert man die des Gegners – Petrosjans Markenzeichen."},
+      {f:"Welche moderne strategische Idee, von Carlsen perfektioniert, sieht 'einfach' aus, ist aber sehr tief?", a:["Endspiel-Outplaying","Komplexe Eröffnungstheorie","Materialgewinn","Königsangriff"], r:0, e:"Carlsen ist berüchtigt dafür, scheinbar 'gleiche' Endspiele über 60+ Züge zu gewinnen – Geduld und Technik."}
+    ]
+  }
+};
+
+const FINAL_POOL = [
+  {kategorie:"Geschichte", f:"Dieser Schachweltmeister wurde nie offiziell vom Titel besiegt – sondern starb 1946 als amtierender Weltmeister.", a:["Capablanca","Lasker","Aljechin","Botwinnik"], r:2, e:"Alexander Aljechin starb 1946 in Estoril, noch immer Weltmeister – der einzige Champion, der den Titel bis zu seinem Tod hielt."},
+  {kategorie:"Eröffnung", f:"Diese flexible Verteidigung gegen 1.e4 beginnt mit 1...d6, 2...Sf6 und 3...g6 und ist nach einem slowenischen Großmeister benannt.", a:["Caro-Kann","Pirc","Sizilianisch","Französisch"], r:1, e:"Pirc-Verteidigung: 1.e4 d6 2.d4 Sf6 3.Sc3 g6 – benannt nach Vasja Pirc (Slowenien, 1907–1980)."},
+  {kategorie:"Geschichte", f:"Sie war die jüngste Großmeisterin der Geschichte (1991, mit 15 Jahren) und einzige Frau in den Top 10 der absoluten Weltrangliste.", a:["Susan Polgar","Hou Yifan","Judith Polgar","Vera Menchik"], r:2, e:"Judith Polgar (Ungarn): 15 Jahre, 4 Monate beim GM-Titel – brach Bobby Fischers Rekord."},
+  {kategorie:"Endspiel", f:"Diese Stellung im Turm-Endspiel garantiert dem Angreifer Gewinn durch eine Brücken-Technik.", a:["Lucena-Stellung","Philidor-Stellung","Vancura-Stellung","Centurini-Stellung"], r:0, e:"Lucena: König vor dem Bauern auf der 7. Reihe + Mehrturm = Gewinn durch Brückenbau."},
+  {kategorie:"Taktik", f:"In welcher berühmten Partie 1889 in Amsterdam opferte Weiß beide Läufer (Lxh7+ und Lxg7+) zum Mattangriff?", a:["Anderssen–Kieseritzky","Lasker–Bauer","Morphy–Allgaier","Steinitz–Tschigorin"], r:1, e:"Emanuel Lasker schlug Johann Bauer 1889 mit dem 'Doppelläuferopfer' – seitdem Lehrbuchklassiker."},
+  {kategorie:"Strategie", f:"Dieses Konzept beschreibt: 'mehr Verteidiger als nötig auf einem Schlüsselfeld'.", a:["Überdeckung","Blockade","Profilaxe","Räumung"], r:0, e:"Aaron Nimzowitsch: 'Überdeckung' – proaktive Verteidigung, vor dem Angriff aufstellen."},
+  {kategorie:"Geschichte", f:"Welcher Weltmeister wurde als 'Magier von Riga' bekannt für unergründliche Opfer?", a:["Boris Spasski","Mikhail Tal","Tigran Petrosjan","Wassily Smyslow"], r:1, e:"Mikhail Tal – Weltmeister 1960, der vielleicht spektakulärste Angreifer der Schachgeschichte."},
+  {kategorie:"Regeln", f:"Diese Sonderregel entstand etwa im 15./16. Jahrhundert als Ausgleich zum eingeführten Bauern-Doppelschritt.", a:["Rochade","En passant","Umwandlung","50-Züge-Regel"], r:1, e:"En passant entstand mit der Einführung des Bauern-Doppelschritts – um das Vorbeischlagen weiterhin zu ermöglichen. Endgültig in der heutigen Form von der FIDE festgelegt."},
+  {kategorie:"Endspiel", f:"Welche moderne Datenbank löste 2012 alle Endspiele bis 7 Steine vollständig?", a:["Stockfish","Komodo","Lomonosov-Tablebases","Houdini"], r:2, e:"Lomonosov-Tablebases (2012): mathematisch korrekte Lösungen aller 7-Steiner-Endspiele."},
+  {kategorie:"Strategie", f:"Welche Bauern-Struktur entsteht aus 1.d4 d5 2.c4 c6 mit cxd5 cxd5?", a:["Carlsbad-Struktur","Maroczy-Konstellation","Stonewall","Kings-Indian-Type"], r:0, e:"Carlsbad-Bauernstruktur: c3+d4 gegen c6+d5 – berühmt für Minoritätsangriff am Damenflügel."},
+  {kategorie:"Taktik", f:"Bei diesem Mattbild ist der König von eigenen Figuren erstickt, ein Springer setzt matt.", a:["Anastasia-Matt","Boden-Matt","Erstickte Matt","Greco-Matt"], r:2, e:"Erstickte Matt: König blockiert von eigenen Bauern; oft Springer auf f7/h7 mit Damenopfer als Zwischenzug."},
+  {kategorie:"Eröffnung", f:"Welche Eröffnung beginnt mit 1.e4 e5 2.f4?", a:["Damengambit","Königsgambit","Italienisch","Spanisch"], r:1, e:"Königsgambit: 2.f4 opfert einen Bauern für offene Linien zur Königsattacke – romantisch, heute selten."}
+];
+
+/* ========================================================
+   PERSISTENZ
+======================================================== */
+const STORAGE_KEY = 'schachJeopardy_v1';
+let persistent = {
+  hoechsterGewinn: 0,
+  spieleGespielt: 0,
+  benutzteFragenIds: {}
+};
+
+function persistenzLaden() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) persistent = Object.assign(persistent, JSON.parse(raw));
+  } catch(e) {}
+  if (!persistent.benutzteFragenIds) persistent.benutzteFragenIds = {};
+  KATEGORIEN.forEach(k => {
+    if (!persistent.benutzteFragenIds[k.id]) persistent.benutzteFragenIds[k.id] = {};
+    WERTE.forEach(w => {
+      if (!persistent.benutzteFragenIds[k.id][w]) persistent.benutzteFragenIds[k.id][w] = [];
+    });
+  });
+  if (!persistent.benutzteFragenIds.final) persistent.benutzteFragenIds.final = [];
+}
+
+function persistenzSpeichern() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(persistent)); } catch(e) {}
+}
+
+/* ========================================================
+   FRAGEN-AUSWAHL
+======================================================== */
+function ziehreFrage(kategorieId, wert) {
+  const pool = POOL[kategorieId][wert];
+  const benutzt = persistent.benutzteFragenIds[kategorieId][wert];
+  let unbenutzt = pool.map((q, i) => i).filter(i => !benutzt.includes(i));
+  if (unbenutzt.length === 0) {
+    persistent.benutzteFragenIds[kategorieId][wert] = [];
+    unbenutzt = pool.map((q, i) => i);
+  }
+  const idx = unbenutzt[Math.floor(Math.random() * unbenutzt.length)];
+  persistent.benutzteFragenIds[kategorieId][wert].push(idx);
+  return pool[idx];
+}
+
+function ziehreFinalFrage() {
+  const benutzt = persistent.benutzteFragenIds.final;
+  let unbenutzt = FINAL_POOL.map((q, i) => i).filter(i => !benutzt.includes(i));
+  if (unbenutzt.length === 0) {
+    persistent.benutzteFragenIds.final = [];
+    unbenutzt = FINAL_POOL.map((q, i) => i);
+  }
+  const idx = unbenutzt[Math.floor(Math.random() * unbenutzt.length)];
+  persistent.benutzteFragenIds.final.push(idx);
+  return FINAL_POOL[idx];
+}
+
+/* ========================================================
+   FORMATIERUNG
+======================================================== */
+function formatBT(n) {
+  return n.toLocaleString('de-DE') + ' BT';
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ========================================================
+   STATUS UND STATISTIK
+======================================================== */
+let state = {
+  punkte: 0,
+  beantwortet: 0,
+  geladeneFragen: {},   // [kategorieId][wert] = Frage
+  gespielt: {},          // [kategorieId][wert] = true
+  aktuelleFrage: null,
+  finalFrage: null,
+  finalEinsatz: 0
+};
+
+function statistikAnzeigen() {
+  document.getElementById('statHigh').textContent = formatBT(persistent.hoechsterGewinn);
+  document.getElementById('statSpiele').textContent = persistent.spieleGespielt;
+
+  const gesamt = KATEGORIEN.length * WERTE.length;
+  let benutzt = 0;
+  let total = 0;
+  KATEGORIEN.forEach(k => {
+    WERTE.forEach(w => {
+      total += POOL[k.id][w].length;
+      benutzt += persistent.benutzteFragenIds[k.id][w].length;
+    });
+  });
+  document.getElementById('statPool').textContent = `${benutzt}/${total}`;
+}
+
+function poolZuruecksetzen() {
+  if (!confirm('Wirklich den Fragenpool zurücksetzen? Schon gespielte Fragen können dann erneut auftauchen.')) return;
+  KATEGORIEN.forEach(k => {
+    WERTE.forEach(w => {
+      persistent.benutzteFragenIds[k.id][w] = [];
+    });
+  });
+  persistent.benutzteFragenIds.final = [];
+  persistenzSpeichern();
+  statistikAnzeigen();
+  alert('Fragenpool zurückgesetzt.');
+}
+
+function statistikLoeschen() {
+  if (!confirm('Wirklich Statistik löschen (Gewinne und Rundenzähler werden zurückgesetzt)?')) return;
+  persistent.hoechsterGewinn = 0;
+  persistent.spieleGespielt = 0;
+  persistenzSpeichern();
+  statistikAnzeigen();
+}
+
+/* ========================================================
+   SPIELABLAUF
+======================================================== */
+function spielStarten() {
+  state = {
+    punkte: 0,
+    beantwortet: 0,
+    geladeneFragen: {},
+    gespielt: {},
+    aktuelleFrage: null,
+    finalFrage: null,
+    finalEinsatz: 0
+  };
+
+  // Fragen ziehen für jede Kategorie + Wert
+  KATEGORIEN.forEach(k => {
+    state.geladeneFragen[k.id] = {};
+    state.gespielt[k.id] = {};
+    WERTE.forEach(w => {
+      state.geladeneFragen[k.id][w] = ziehreFrage(k.id, w);
+      state.gespielt[k.id][w] = false;
+    });
+  });
+  state.finalFrage = ziehreFinalFrage();
+
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('ende').classList.add('hidden');
+  document.getElementById('finalWette').classList.add('hidden');
+  document.getElementById('finalFrage').classList.add('hidden');
+  document.getElementById('spiel').classList.remove('hidden');
+  brettZeichnen();
+  scoreAnzeigen();
+}
+
+function brettZeichnen() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  // Header-Reihe
+  KATEGORIEN.forEach(k => {
+    const z = document.createElement('div');
+    z.className = 'kategorie-zelle';
+    z.textContent = k.name;
+    board.appendChild(z);
+  });
+  // Wert-Zellen
+  WERTE.forEach(w => {
+    KATEGORIEN.forEach(k => {
+      const z = document.createElement('div');
+      z.className = 'wert-zelle';
+      if (state.gespielt[k.id][w]) {
+        z.classList.add('gespielt');
+        z.textContent = '';
+      } else {
+        z.textContent = w + ' BT';
+        z.onclick = () => frageOeffnen(k.id, w);
+      }
+      board.appendChild(z);
+    });
+  });
+}
+
+function scoreAnzeigen() {
+  document.getElementById('punkteAnzeige').textContent = formatBT(state.punkte);
+  document.getElementById('rundeAnzeige').textContent = `Runde 1 · ${state.beantwortet}/30 Fragen`;
+}
+
+function frageOeffnen(kategorieId, wert) {
+  if (state.gespielt[kategorieId][wert]) return;
+  const frage = state.geladeneFragen[kategorieId][wert];
+  state.aktuelleFrage = { kategorieId, wert, frage };
+
+  const kat = KATEGORIEN.find(k => k.id === kategorieId);
+  document.getElementById('frageKategorie').textContent = kat.name;
+  document.getElementById('frageWert').textContent = wert + ' BT';
+  document.getElementById('frageText').textContent = frage.f;
+  document.getElementById('erklaerungBox').classList.add('hidden');
+  document.getElementById('btnZurueck').classList.add('hidden');
+
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  ['A', 'B', 'C', 'D'].forEach((letter, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letter}:</span><span>${escapeHtml(frage.a[i])}</span>`;
+    btn.onclick = () => antworten(i);
+    optDiv.appendChild(btn);
+  });
+
+  document.getElementById('frageOverlay').classList.remove('hidden');
+}
+
+function antworten(idx) {
+  const { kategorieId, wert, frage } = state.aktuelleFrage;
+  const buttons = document.querySelectorAll('#options .option');
+  buttons.forEach(b => b.disabled = true);
+
+  if (idx === frage.r) {
+    buttons[idx].classList.add('correct');
+    state.punkte += wert;
+  } else {
+    buttons[idx].classList.add('wrong');
+    buttons[frage.r].classList.add('correct');
+    state.punkte -= wert;
+  }
+
+  state.gespielt[kategorieId][wert] = true;
+  state.beantwortet++;
+
+  const richtig = idx === frage.r;
+  const box = document.getElementById('erklaerungBox');
+  box.innerHTML = `<strong>${richtig ? 'Richtig! ✓' : 'Leider falsch.'}</strong> ${escapeHtml(frage.e)}`;
+  box.className = 'erklaerung';
+  box.classList.remove('hidden');
+
+  document.getElementById('btnZurueck').classList.remove('hidden');
+}
+
+function zurueckZumBrett() {
+  document.getElementById('frageOverlay').classList.add('hidden');
+  scoreAnzeigen();
+  brettZeichnen();
+
+  if (state.beantwortet >= KATEGORIEN.length * WERTE.length) {
+    setTimeout(finalWetteZeigen, 400);
+  }
+}
+
+/* ========================================================
+   FINAL JEOPARDY
+======================================================== */
+function finalWetteZeigen() {
+  document.getElementById('spiel').classList.add('hidden');
+  document.getElementById('finalAktuellerStand').textContent = formatBT(state.punkte);
+  document.getElementById('finalKategorieName').textContent = state.finalFrage.kategorie;
+  const max = Math.max(state.punkte, 0);
+  document.getElementById('finalWetteHinweis').textContent =
+    state.punkte > 0 ? `Maximaler Einsatz: ${formatBT(max)}` : 'Du hast keine Bauerntaler – kein Einsatz möglich. Klicke trotzdem „Wette setzen".';
+  const input = document.getElementById('finalWetteInput');
+  input.max = max;
+  input.value = Math.min(max, Math.max(0, max));
+  document.getElementById('finalWette').classList.remove('hidden');
+}
+
+function finalFrageZeigen() {
+  let einsatz = parseInt(document.getElementById('finalWetteInput').value, 10) || 0;
+  einsatz = Math.max(0, Math.min(einsatz, Math.max(state.punkte, 0)));
+  state.finalEinsatz = einsatz;
+
+  document.getElementById('finalWette').classList.add('hidden');
+  const f = state.finalFrage;
+  document.getElementById('finalFrageKategorie').textContent = f.kategorie;
+  document.getElementById('finalFrageText').textContent = f.f;
+  document.getElementById('finalErklaerungBox').classList.add('hidden');
+  document.getElementById('btnFinalEnde').classList.add('hidden');
+
+  const optDiv = document.getElementById('finalOptions');
+  optDiv.innerHTML = '';
+  ['A', 'B', 'C', 'D'].forEach((letter, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letter}:</span><span>${escapeHtml(f.a[i])}</span>`;
+    btn.onclick = () => finalAntworten(i);
+    optDiv.appendChild(btn);
+  });
+
+  document.getElementById('finalFrage').classList.remove('hidden');
+}
+
+function finalAntworten(idx) {
+  const f = state.finalFrage;
+  const buttons = document.querySelectorAll('#finalOptions .option');
+  buttons.forEach(b => b.disabled = true);
+
+  const richtig = idx === f.r;
+  if (richtig) {
+    buttons[idx].classList.add('correct');
+    state.punkte += state.finalEinsatz;
+  } else {
+    buttons[idx].classList.add('wrong');
+    buttons[f.r].classList.add('correct');
+    state.punkte -= state.finalEinsatz;
+  }
+
+  const box = document.getElementById('finalErklaerungBox');
+  box.innerHTML = `<strong>${richtig ? 'Richtig! ✓' : 'Leider falsch.'}</strong> ${escapeHtml(f.e)}<br><br>Einsatz: ${formatBT(state.finalEinsatz)}<br>Endgewinn: ${formatBT(state.punkte)}`;
+  box.className = 'erklaerung';
+  box.classList.remove('hidden');
+  document.getElementById('btnFinalEnde').classList.remove('hidden');
+}
+
+function spielEnde() {
+  document.getElementById('finalFrage').classList.add('hidden');
+  document.getElementById('ende').classList.remove('hidden');
+
+  let titel = '';
+  if (state.punkte >= 5000) titel = '🏆 Fantastisch! Du bist Schach-Jeopardy-Meister! 🏆';
+  else if (state.punkte >= 2000) titel = '✓ Sehr gut!';
+  else if (state.punkte > 0) titel = 'Solide Runde!';
+  else if (state.punkte === 0) titel = 'Knapp – aber alles möglich!';
+  else titel = 'Schwierige Runde – beim nächsten Mal wieder!';
+
+  document.getElementById('endeTitel').textContent = titel;
+  document.getElementById('endeBetrag').textContent = formatBT(state.punkte);
+  document.getElementById('endeText').textContent =
+    state.punkte > persistent.hoechsterGewinn
+      ? 'Neuer persönlicher Rekord! Glückwunsch.'
+      : `Dein Höchststand bleibt bei ${formatBT(persistent.hoechsterGewinn)}.`;
+
+  if (state.punkte > persistent.hoechsterGewinn) persistent.hoechsterGewinn = state.punkte;
+  persistent.spieleGespielt++;
+  persistenzSpeichern();
+  statistikAnzeigen();
+}
+
+function zumStart() {
+  document.getElementById('ende').classList.add('hidden');
+  document.getElementById('start').classList.remove('hidden');
+  statistikAnzeigen();
+}
+
+/* ========================================================
+   INIT
+======================================================== */
+persistenzLaden();
+statistikAnzeigen();
+</script>
+</body>
+</html>
