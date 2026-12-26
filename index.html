@@ -463,11 +463,11 @@ const POOL = {
       {f:"Bei der langen Rochade (0-0-0) landet der weiße König auf diesem Feld.", a:["b1","c1","d1","a1"], r:1, e:"Lange Rochade: König nach c1, Turm von a1 nach d1."},
       {f:"Diese Bedingung verhindert die Rochade dauerhaft.", a:["Der Turm wird geschlagen","Der König wurde schon einmal bewegt","Der König steht im Schach","Es gibt zwei Damen"], r:1, e:"Wenn der König schon gezogen hat, ist die Rochade auf jeder Seite dauerhaft verloren."},
       {f:"Diese kurzfristige Bedingung verhindert die Rochade.", a:["Der König steht aktuell im Schach","Es ist Mittwoch","Beide Spieler haben gerochiert","Der Bauer steht auf e4"], r:0, e:"Im Schach darf nicht rochiert werden – auch nicht durch ein angegriffenes Feld."},
-      {f:"Geschieht, wenn beide Spieler ihre Wahlmöglichkeiten ausgeschöpft haben und nur Könige übrig sind.", a:["Patt","Matt","Materialremis","Bauernzug"], r:2, e:"K gegen K = Materialremis (totes Material). Nicht genug Material zum Mattsetzen."},
+      {f:"Was sagst du, bevor du eine Figur nur geraderückst?", a:["Gardez","Schach","Remis","Ich rücke zurecht"], r:3, e:"International sagt man „J’adoube“."},
       {f:"Diese Mindestkombination reicht nicht zum Mattsetzen gegen den blanken König.", a:["König und Springer","König und Turm","König und Dame","König und zwei Läufer"], r:0, e:"K + S allein reichen nicht. K + L + S geht, K + 2L geht, K + T geht."}
     ],
     1000: [
-      {f:"Bei dieser besonderen Mattstellung steht der gegnerische König in der Ecke und wird durch Springer mattgesetzt.", a:["Erstickte Matt","Anastasias Matt","Boden-Matt","Greco-Matt"], r:0, e:"Erstickte Matt: Der König ist von eigenen Figuren umzingelt; nur ein Springer kann ihn matt setzen."},
+      {f:"Bei dieser besonderen Mattstellung steht der gegnerische König in der Ecke und wird durch Springer mattgesetzt.", a:["Ersticktes Matt","Anastasias Matt","Bodens Matt","Grecos Matt"], r:0, e:"Ersticktes Matt: Der König ist von eigenen Figuren umzingelt, ein Springer setzt matt."},
       {f:"Diese Anzahl Felder kontrolliert eine Dame in der Brettmitte (auf leerem Brett).", a:["14","21","27","32"], r:2, e:"Auf d4: 14 horizontal/vertikal + 13 diagonal = 27 Felder."},
       {f:"Diese Anzahl Felder kontrolliert ein Springer im Zentrum (auf leerem Brett).", a:["4","6","8","12"], r:2, e:"Im Zentrum hat der Springer 8 Zielfelder; in der Ecke nur 2."},
       {f:"Diese Sonderregel gilt für die Bauernumwandlung.", a:["Nur in eine Dame","In jede Figur außer König oder Bauer","Nur in einen Springer","Nur wenn die Dame schon weg ist"], r:1, e:"Bauer kann in D, T, L oder S verwandelt werden – auch in eine zweite Dame, wenn man möchte."},
@@ -493,7 +493,7 @@ const POOL = {
     ],
     600: [
       {f:"Diese Eröffnung beginnt mit 1.d4 Sf6 2.c4 g6.", a:["Holländisch","Königsindisch","Slawisch","Damengambit"], r:1, e:"Königsindisch: Schwarz baut hypermodern auf – Königsstellung mit Fianchetto, Konter im Zentrum."},
-      {f:"Diese Eröffnung beginnt mit 1.f4.", a:["Vogel-Eröffnung","Bird","Englisch","Réti"], r:1, e:"Bird-Eröffnung: 1.f4 – ungewöhnlich, aber mit eigener Theorie."},
+      {f:"Welche Verteidigung beginnt mit 1. d4 f5?", a:["Skandinavisch","Slawisch","Königsindisch","Holländisch"], r:3, e:"Schwarz kämpft sofort um e4."},
       {f:"Diese Eröffnung beginnt mit 1.c4.", a:["Englisch","Réti","Damenbauer","Königsindisch"], r:0, e:"Englisch: 1.c4 – flexible, halboffene Eröffnung. Auch von Bobby Fischer im WM-Match 1972 gespielt."},
       {f:"Diese Eröffnung beginnt mit 1.Sf3.", a:["Réti","Englisch","Bird","Königsindisch"], r:0, e:"Réti-Eröffnung: 1.Sf3 – flexibel, zielt auf hypermoderne Zentrumsbehandlung."},
       {f:"Diese Eröffnung entsteht nach 1.e4 d5.", a:["Sizilianisch","Skandinavisch","Aljechin","Pirc"], r:1, e:"Skandinavische Verteidigung: 1.e4 d5 – tauscht den Zentrumsbauern und zieht früh die Dame."},
@@ -520,39 +520,39 @@ const POOL = {
     200: [
       {f:"Wenn eine Figur zwei gegnerische Figuren gleichzeitig angreift, heißt das so.", a:["Spieß","Gabel","Doppelschlag","Pin"], r:1, e:"Gabel: ein Angriff auf zwei Ziele. Besonders berüchtigt: die Springergabel."},
       {f:"Diese Figur ist berüchtigt für effektive Gabeln auf König und Dame.", a:["Springer","Turm","Läufer","Bauer"], r:0, e:"Der Springer setzt oft die schmerzhaftesten Gabeln – z. B. auf c7, e7, f7."},
-      {f:"Wenn eine Figur eine andere fesselt, sodass diese sich nicht bewegen kann (oder darf), heißt das so.", a:["Gabel","Pin / Fesselung","Spieß","Sperre"], r:1, e:"Fesselung: eine Figur bedroht ein Ziel hinter einer feindlichen Figur, die sich nicht wegziehen darf."},
+      {f:"Wenn eine Figur eine andere fesselt, sodass diese sich nicht bewegen kann (oder darf), heißt das so.", a:["Gabel","Fesselung","Spieß","Sperre"], r:1, e:"Fesselung: Zieht die Figur weg, wird eine wertvollere Figur dahinter angegriffen."},
       {f:"Wenn beim Wegziehen einer Figur ein Schach von einer anderen entdeckt wird, heißt das so.", a:["Doppelschach","Abzugsschach","Springerangriff","Direktschach"], r:1, e:"Abzugsschach: man zieht eine Figur weg und 'entdeckt' damit ein Schach einer anderen."},
       {f:"Wenn ein Zug zwei Drohungen gleichzeitig erzeugt, nennt man das …", a:["Doppelangriff","Sperre","Pin","Räumung"], r:0, e:"Doppelangriff: ein Zug bedroht zwei Ziele – Grundmotiv jeder Taktik. Gabel und Spieß sind Spezialfälle."}
     ],
     400: [
       {f:"Wenn ein Angriff auf eine wertvolle Figur diese zwingt, sich zu bewegen und dabei eine schwächere preiszugeben, ist das ein …", a:["Spieß","Gabel","Pin","Zwickmühle"], r:0, e:"Spieß: erst die wertvolle Figur, dahinter die schwächere – umgekehrtes Pin-Prinzip."},
       {f:"Eine Kombination aus Schach und Abzugsschach in einem Zug heißt so.", a:["Doppelschach","Abzugsschach","Direktschach","Schachecho"], r:0, e:"Doppelschach: zwei Figuren geben gleichzeitig Schach – der König muss ziehen!"},
-      {f:"Bei einer Gabel auf König und Turm spricht man oft vom …", a:["Familienschach","Königsmatt","Schachtreppe","Königsmühle"], r:0, e:"Familienschach: Springergabel auf König und Turm (oder König und Dame) – der Klassiker."},
-      {f:"Wenn der Gegner durch Wiederholung von Schachgeboten ein Remis erzwingt, heißt das …", a:["Dauerschach","Patt","Mühle","Ewiges Schach"], r:3, e:"Ewiges Schach (auch Dauerschach) führt durch dreimalige Stellungswiederholung zu Remis."},
-      {f:"Wenn eine Figur eine andere bewacht, kann das hier passieren, sobald die Bewachung aufgehoben wird.", a:["Hängende Figur","Schwebende Linie","Lockerer Pfad","Vergessener Bauer"], r:0, e:"Hängende Figur (engl. 'hanging piece'): ungeschützt – auch bei einem Tausch des Verteidigers."},
+      {f:"Bei einer Springergabel auf König und Dame (oft auch noch Turm) spricht man scherzhaft vom …", a:["Familienschach","Königsmatt","Schachtreppe","Königsmühle"], r:0, e:"Familienschach: Der Springer greift König und Dame zugleich an."},
+      {f:"Wenn ein Spieler durch immer neue Schachgebote ein Remis erzwingt, heißt das …", a:["Dauerschach","Patt","Zwickmühle","Zugzwang"], r:0, e:"Dauerschach: Der König entkommt den Schachs nicht, die Stellung wiederholt sich und die Partie endet remis."},
+      {f:"Was ist ein Luftloch?", a:["Ein Fluchtfeld für den König","Eine Lücke zwischen den Türmen","Ein leeres Brett","Ein Feld ohne Farbe"], r:0, e:"Ein kleiner Bauernzug vor dem König genügt."},
       {f:"Diese taktische Idee räumt eigene Figuren aus dem Weg, um eine Linie zu öffnen.", a:["Räumung","Linienzug","Befreiung","Sperre"], r:0, e:"Räumungsopfer: man opfert eine Figur, um eine Linie/Diagonale für eine stärkere Figur zu öffnen."}
     ],
     600: [
       {f:"Diese taktische Idee zwingt eine Figur weg von einem wichtigen Verteidigungspunkt.", a:["Ablenkung","Anziehung","Räumung","Blockade"], r:0, e:"Ablenkung: gegnerische Figur wird gezwungen, ihren wichtigen Posten zu verlassen."},
-      {f:"Diese taktische Idee zieht eine gegnerische Figur auf ein gefährliches Feld.", a:["Anziehung","Ablenkung","Vertreibung","Lockung"], r:0, e:"Anziehung (auch 'Lockung'): gegnerische Figur wird auf ein verwundbares Feld gezogen."},
-      {f:"Bei diesem Mattbild kontrolliert ein Turm/Dame eine ganze Reihe und der König ist eingesperrt.", a:["Grundreihenmatt","Anastasia","Erstickte Matt","Boden-Matt"], r:0, e:"Grundreihenmatt: König von eigenen Bauern eingesperrt, Turm/Dame auf der Grundreihe = Matt."},
+      {f:"Diese taktische Idee zieht eine gegnerische Figur auf ein gefährliches Feld.", a:["Hinlenkung","Ablenkung","Vertreibung","Räumung"], r:0, e:"Hinlenkung: Die gegnerische Figur wird auf ein ungünstiges Feld gelockt."},
+      {f:"Bei diesem Mattbild kontrolliert ein Turm/Dame eine ganze Reihe und der König ist eingesperrt.", a:["Grundreihenmatt","Anastasias Matt","Ersticktes Matt","Bodens Matt"], r:0, e:"Grundreihenmatt: König von eigenen Bauern eingesperrt, Turm/Dame auf der Grundreihe = Matt."},
       {f:"Wer führte Schwarz in der berühmten 'Unsterblichen Partie' (London 1851) gegen Anderssen?", a:["Adolf Anderssen","Lionel Kieseritzky","Howard Staunton","Paul Morphy"], r:1, e:"Anderssen–Kieseritzky, London 1851: Anderssen opferte beide Türme und die Dame und setzte mit nur drei Leichtfiguren matt."},
-      {f:"Diese taktische Konfiguration entsteht, wenn Turm und Läufer/Springer abwechselnd Schach geben.", a:["Mühle / Zwickmühle","Schaukel","Familie","Pendel"], r:0, e:"Zwickmühle: Abzugsschach im Wechsel – sie kann den Gegner Stein für Stein abräumen."},
+      {f:"So heißt der Wechsel aus Schach und Abzugsschach, bei dem ein Turm Figur um Figur abräumt.", a:["Zwickmühle","Schaukel","Familienschach","Pendel"], r:0, e:"Zwickmühle: Abzugsschach im Wechsel – sie kann den Gegner Stein für Stein abräumen."},
       {f:"Das wichtigste Schwächefeld in der schwarzen Stellung in der Eröffnung.", a:["a7","f7","h7","b7"], r:1, e:"f7 – nur vom König gedeckt, daher Ziel von Schäfermatt, Italienisch-Falle u.a."}
     ],
     800: [
       {f:"Welche Figur ist wegen ihrer Sprungfähigkeit besonders berüchtigt für Gabeln auf zwei Ziele?", a:["Springer","Turm","Läufer","Bauer"], r:0, e:"Der Springer kann nicht durch Bauern oder Figuren blockiert werden – Gabeln auf c7, e7, f7 sind klassische Anfängerfallen."},
-      {f:"Bei welchem klassischen Mattbild gibt die Dame auf h7, unterstützt durch einen Läufer auf der b1–h7-Diagonale, das entscheidende Schach?", a:["Greco-Matt","Boden-Matt","Anastasia-Matt","Damiano-Matt"], r:0, e:"Greco-Matt: Dame auf h7 mit Läufer-Unterstützung auf der langen Diagonale – benannt nach Gioachino Greco (frühes 17. Jh.)."},
-      {f:"Bei diesem Mattbild gibt ein Läufer auf h7 mit Damenunterstützung das Schach.", a:["Lasker-Opfer","Boden-Matt","Schäfermatt","Greco-Matt"], r:0, e:"Lasker-Doppelläuferopfer (auf g7/h7) – berühmt aus Lasker–Bauer 1889."},
-      {f:"Bei diesem Matt steht der schwarze König auf der Grundreihe, und die schwarzen Bauern sind 'aufgespießt'.", a:["Boden-Matt","Anastasia","Erstickte","Karpov-Matt"], r:0, e:"Boden-Matt: Zwei Läufer auf den langen Diagonalen + Mattbild auf der Grundreihe."},
-      {f:"Bei diesem Matt steht der König auf h8, gefährdet durch Sg6+ und Tg8+ kombiniert.", a:["Anastasia","Boden","Greco","Erstickte"], r:0, e:"Anastasia-Matt: Springer auf e7/g6, Turm auf h-Linie – berühmtes Mattbild."},
+      {f:"Welche Figuren arbeiten beim Arabischen Matt zusammen?", a:["Turm und Bauer","Zwei Läufer","Turm und Springer","Dame und Läufer"], r:2, e:"Der König steht dabei in der Ecke."},
+      {f:"Auf welchem Feld beginnt das klassische Läuferopfer von Weiß?", a:["g7","h7","f7","a7"], r:1, e:"Danach folgen meist Springer g5 und Dame h5."},
+      {f:"Welche Figuren setzen bei Bodens Matt matt?", a:["Dame und Bauer","Zwei Läufer","Zwei Türme","Zwei Springer"], r:1, e:"Ihre Diagonalen kreuzen sich vor dem König."},
+      {f:"Woher hat Anastasias Matt seinen Namen?", a:["Von einer Weltmeisterin","Von einer Stadt","Aus einem Roman","Von einer Eröffnung"], r:2, e:"Der Roman „Anastasia und das Schachspiel“ erschien 1803."},
       {f:"Was bedeutet 'Zwischenzug' (auch 'in-between')?", a:["Ein Zug, der nichts bewirkt","Ein Zug, der eine erwartete Antwort einschiebt","Ein Zugzwang","Eine Mehrfachdrohung"], r:1, e:"Zwischenzug ('Zwischenzug', engl. 'in-between'): überraschender Zug zwischen erwarteten Tausch-Zügen."}
     ],
     1000: [
-      {f:"Bei diesem Matt setzt der Springer auf f7 oder h7, der König ist vom eigenen Material erstickt.", a:["Erstickte Matt","Bodens Matt","Anastasias Matt","Damiano-Matt"], r:0, e:"Erstickte Matt: oft Sf7# nach Damenopfer auf c2/e8 – ein Klassiker des Lehrbuchs."},
+      {f:"Bei diesem Matt setzt oft ein Springer auf f7 oder f2 matt, der König ist von eigenen Figuren eingesperrt.", a:["Ersticktes Matt","Bodens Matt","Anastasias Matt","Damianos Matt"], r:0, e:"Ersticktes Matt: oft mit Sf7# nach einem Damenopfer auf g8."},
       {f:"Wie nannte Aaron Nimzowitsch zwei verbundene Türme auf der 7. (bzw. 2.) Reihe?", a:["'Schweine auf der 7. Reihe'","'Wölfe auf der Lauer'","'Doppeltürme'","'Tarrasch-Türme'"], r:0, e:"Nimzowitsch prägte den Begriff 'Schweine auf der siebten Reihe' – zwei verdoppelte Türme dort sind oft entscheidend."},
       {f:"Wie nennt man eine Stellung, in der eine wertvolle Figur eingeklemmt wird und keine Fluchtfelder mehr hat?", a:["Figurenfang (z.B. Damenfang)","Räumung","Ablenkung","Pin"], r:0, e:"Figurenfang: gegnerische Figur wird gefangen, weil ihr Fluchtfelder fehlen – häufig die Dame nach einem zu frühen Ausflug."},
-      {f:"Welche taktische Idee bedeutet, eigene Linien gezielt zu blockieren, um Felder zu kontrollieren?", a:["Sperre/Blockade","Räumung","Ablenkung","Lockung"], r:0, e:"Sperre/Blockade: aktive Verteidigung durch Besetzen kritischer Felder (Nimzowitsch-Konzept)."},
+      {f:"Eine Figur ist auf zwei Linien zugleich gefesselt. Wie heißt das?", a:["Familienfessel","Kreuzfesselung","Doppelschach","Sternfesselung"], r:1, e:"Solche Stellungen sind selten und spektakulär."},
       {f:"Welcher Spieler galt als 'Magier von Riga' und Meister taktischer Opfer?", a:["Tigran Petrosjan","Mikhail Tal","Anatoli Karpow","Bobby Fischer"], r:1, e:"Mikhail Tal – Weltmeister 1960, berüchtigt für unergründliche Opfer."},
       {f:"Welche taktische Wendung beschreibt 'Petrosjan-Opfer' am besten?", a:["Aktives Springer-Opfer","Defensives Tausch-Opfer (oft Qualitätsopfer)","Damenfang","Königsattacke"], r:1, e:"Petrosjan war bekannt für strategische Qualitätsopfer (Turm gegen Leichtfigur) zur Verteidigung."}
     ]
@@ -568,18 +568,18 @@ const POOL = {
     400: [
       {f:"Was ist ein 'Freibauer'?", a:["Ein Bauer ohne Gegner auf seiner Linie und Nachbarlinien","Ein Bauer, der schon gezogen hat","Ein Bauer am Brettrand","Ein König-Bauer"], r:0, e:"Freibauer: kein gegnerischer Bauer auf seiner Linie oder den Nachbarlinien – kann ungehindert zur Umwandlung."},
       {f:"Diese Bauern-Endspielregel sagt: Steht der eigene König direkt vor seinem Freibauern, ist es oft …", a:["Patt","Gewinn","Remis","Egal"], r:1, e:"Bauer mit König-Vorhut auf der 6. Reihe (für Weiß) gewinnt fast immer."},
-      {f:"Bei dieser typischen Konstellation hat 'der Bauer auf b oder h' einen Endspielvorteil.", a:["Falsche Ecke","Festung","Doppelbauer","Gegenüberstellung"], r:0, e:"Falsche Ecke: König + Läufer der falschen Farbe + Randbauer → Remis trotz Mehrmaterial."},
+      {f:"Was ist Zugzwang?", a:["Man muss schlagen","Man darf aussetzen","Man muss schnell ziehen","Jeder mögliche Zug verschlechtert die Stellung"], r:3, e:"Aussetzen ist im Schach nicht erlaubt."},
       {f:"Im Endspiel bewegt man den König oft so weit wie möglich nach vorne. Das nennt man …", a:["Königsmarsch","Königsspaziergang","Königsattacke","Aktivierung des Königs"], r:3, e:"Im Endspiel ist der König eine kämpfende Figur – die Aktivierung ist oft entscheidend."},
       {f:"Welches Endspiel ist berühmt-berüchtigt für seine Schwierigkeit – obwohl Mehrmaterial existiert?", a:["K + L + S gegen K","K + 2L gegen K","K + 2S gegen K","K + T gegen K"], r:0, e:"K + L + S gegen K ist mattsetzbar, aber benötigt bis zu 33 Züge – Trainingsklassiker."},
-      {f:"Bei diesem Doppelbauern-Endspiel kann nicht einfach nach vorne gerückt werden.", a:["Weil sie sich gegenseitig blockieren","Weil sie schwächer sind","Weil sie illegal sind","Weil sie vom König geblockt werden"], r:0, e:"Doppelbauern (zwei eigene Bauern auf einer Linie) blockieren sich gegenseitig im Vorrücken."}
+      {f:"Was ist ein Randbauer?", a:["Ein Bauer kurz vor der Umwandlung","Ein Bauer auf der a- oder h-Linie","Ein Bauer ohne Deckung","Ein Bauer auf der e-Linie"], r:1, e:"Mit ihm allein gewinnt man seltener."}
     ],
     600: [
       {f:"Was bedeutet 'Opposition' im Königs-Endspiel?", a:["Die Königer stehen einander gegenüber, einer hat Zugzwang","Beide Könige greifen denselben Bauern an","Ein König steht im Schach","Die Bauern sind blockiert"], r:0, e:"Opposition: zwei Felder Abstand zwischen den Königen, Gegner muss zuerst weichen – Schlüsselbegriff."},
-      {f:"Welche Regel gilt für 'Bauer + König gegen König' im Bauernendspiel mit a-/h-Linien-Bauern?", a:["Immer Gewinn","Immer Remis","Manchmal Remis (falsche Ecke)","Immer Patt"], r:2, e:"Wenn der Verteidiger-König auf das Umwandlungsfeld kommt, ist es Remis (klassisches a-/h-Linien-Endspiel)."},
-      {f:"Bei dieser Aussicht im T-gegen-T-Endspiel ist Remis fast garantiert.", a:["Aktive Verteidigung","Passive Verteidigung","Lucena-Stellung","Philidor-Stellung"], r:3, e:"Philidor-Stellung: Verteidiger-König vor dem Bauern, eigener Turm auf der 3. Reihe – Remis-Verteidigung."},
+      {f:"Was macht ein entfernter Freibauer?", a:["Er lockt den gegnerischen König weg","Er verhindert die Rochade","Er schützt den eigenen König","Er blockiert die Dame"], r:0, e:"Dann holt dein König auf der anderen Seite die Bauern."},
+      {f:"Was ist eine Festung?", a:["Eine Stellung, in die der Stärkere nicht eindringen kann","Vier Türme auf einer Linie","Ein König nach der Rochade","Eine Bauernkette im Zentrum"], r:0, e:"So hält man auch mit weniger Material remis."},
       {f:"Bei dieser Konstellation gewinnt der Spieler mit dem Mehrbauern fast immer im T-Endspiel.", a:["Lucena","Philidor","Berliner","Vancura"], r:0, e:"Lucena-Stellung: Mehrbauer-Endspiel im T-Endspiel mit König vor dem Bauern – Brücken-Technik gewinnt."},
       {f:"Welcher Bauer im Bauernendspiel hat einen besonderen Status – oft besser als ein normaler Mehrbauer?", a:["Doppelbauer","Geschützter Freibauer","Isolanibauer","Randbauer"], r:1, e:"Geschützter Freibauer: ein Freibauer, gestützt von einem eigenen Bauern – fast unaufhaltbar."},
-      {f:"Wie viele Felder darf ein König maximal pro Zug ziehen?", a:["Eins","Zwei","Drei","Vier"], r:0, e:"Auch im Endspiel gilt: König bewegt sich nur ein Feld pro Zug, in jede Richtung."}
+      {f:"Womit wird ein Turm im Endspiel besonders stark?", a:["Mit einem Feld neben dem König","Mit Aktivität, zum Beispiel auf der siebten Reihe","Mit einem Platz in der Ecke","Mit einem eigenen Bauern davor"], r:1, e:"Passive Türme verlieren, aktive retten."}
     ],
     800: [
       {f:"In dieser klassischen Studie gewinnt Weiß durch verblüffende Königsmanöver.", a:["Réti-Studie","Saavedra-Studie","Troitzky-Studie","Korolkov-Studie"], r:0, e:"Réti-Studie 1921: Weißer König läuft 'in zwei Diagonalen' und holt Bauern und Läufer ein."},
@@ -587,7 +587,7 @@ const POOL = {
       {f:"Welche Regel hilft beim Bauern-Endspiel: 'Der Bauer geht in die Quadrat'?", a:["Quadratregel","Berliner Regel","Horwitz-Regel","Tarrasch-Regel"], r:0, e:"Quadratregel: Der König muss ins gedachte Quadrat des Bauern, sonst läuft der Bauer durch."},
       {f:"Welche Endspielregel besagt 'Türme gehören hinter Freibauern'?", a:["Tarrasch-Regel","Lucena-Regel","Steinitz-Regel","Capablanca-Regel"], r:0, e:"Tarrasch-Regel: Ein Turm hinter einem Freibauern – egal ob eigener oder gegnerischer – ist meist optimal."},
       {f:"Welcher kubanische Weltmeister (1921–1927) gilt als Vorbild klarer und natürlicher Endspielführung?", a:["Karpow","Capablanca","Smyslow","Botwinnik"], r:1, e:"José Raúl Capablanca (1888–1942), 3. Schachweltmeister – berühmt für klare, fast intuitive Endspieltechnik."},
-      {f:"Wer nutzte die 'Festung' als Verteidigungsidee bei materiellem Nachteil?", a:["Anand","Karpow","Korchnoi","Petrosjan"], r:3, e:"Petrosjan war Meister der Festungen – Verteidigung mit blockierten Linien."}
+      {f:"In welcher Ecke gelingt das Matt mit Läufer und Springer?", a:["Nur in einer dunklen Ecke","Nur auf der eigenen Seite","In jeder Ecke","In einer Ecke mit der Farbe des Läufers"], r:3, e:"Der Gegner flieht deshalb in die falsche Ecke."}
     ],
     1000: [
       {f:"Wer veröffentlichte 'Endspiel: Theorie und Praxis' (1957) als Standardwerk?", a:["Yuri Awerbach","Reuben Fine","Mark Dvoretsky","André Chéron"], r:0, e:"Awerbachs vierbändiges Endspiel-Werk gilt bis heute als Klassiker."},
@@ -604,15 +604,15 @@ const POOL = {
       {f:"In diesem Land wurde Schach (in seiner heutigen Form) wahrscheinlich um 600 n. Chr. erfunden.", a:["China","Indien","Persien","Spanien"], r:1, e:"Schach entstand vermutlich in Indien als 'Chaturanga'."},
       {f:"Diese Figur war im persischen 'Shatranj' der Vorgänger der Dame – aber viel schwächer.", a:["Hofnarr","Ferz (Berater)","Wesir-König","Zauberer"], r:1, e:"Ferz: zog nur ein Feld diagonal – die heutige Dame ist viel mächtiger."},
       {f:"Diese Sportart hat dieselbe Brettgröße wie Schach – 8×8 Felder.", a:["Backgammon","Dame","Mühle","Go"], r:1, e:"Dame nutzt das gleiche 8×8-Brett – nur die schwarzen Felder werden bespielt."},
-      {f:"Mit ihm verbindet man Schach in Russland heute kulturell besonders stark.", a:["Wladimir Putin","Garri Kasparow","Wladimir Kramnik","Aleksandr Pushkin"], r:1, e:"Garri Kasparow – einer der berühmtesten Schachspieler aller Zeiten, jetzt politisch aktiv."}
+      {f:"Welches Dorf in Sachsen-Anhalt nennt sich Schachdorf?", a:["Wernigerode","Ströbeck","Buxtehude","Schachten"], r:1, e:"Dort ist Schach seit 1823 ein Schulfach."}
     ],
     400: [
-      {f:"Diese Spielerin wurde 1991 als jüngste Großmeisterin aller Zeiten anerkannt.", a:["Judith Polgar","Susan Polgar","Hou Yifan","Vera Menchik"], r:0, e:"Judith Polgar (Ungarn): GM-Titel mit 15 Jahren, 4 Monaten – brach Bobby Fischers Rekord."},
-      {f:"Dieser Weltmeister war zugleich Mathematiker und entwickelte ein 'Lasker-Lock' im Endspiel.", a:["Capablanca","Emanuel Lasker","Botwinnik","Aljechin"], r:1, e:"Emanuel Lasker: Weltmeister 1894–1921, längster Regent, auch berühmter Mathematiker."},
+      {f:"Diese Spielerin stellte 1991 mit 15 Jahren den Altersrekord für den Großmeistertitel auf.", a:["Judith Polgar","Susan Polgar","Hou Yifan","Vera Menchik"], r:0, e:"Judith Polgar (Ungarn): GM-Titel mit 15 Jahren, 4 Monaten – brach Bobby Fischers Rekord."},
+      {f:"Dieser deutsche Weltmeister war zugleich promovierter Mathematiker.", a:["Capablanca","Emanuel Lasker","Botwinnik","Aljechin"], r:1, e:"Emanuel Lasker: Weltmeister 1894–1921, längster Regent, auch berühmter Mathematiker."},
       {f:"Dieser Weltmeister wurde 1972 in Reykjavík berühmt – das 'Match des Jahrhunderts'.", a:["Karpow","Kasparow","Bobby Fischer","Spasski"], r:2, e:"Bobby Fischer schlug Boris Spasski 1972 – Schach als Symbol des Kalten Krieges."},
       {f:"Dieser US-Amerikaner gilt als 'Genie des 19. Jahrhunderts' und besiegte fast alle europäischen Meister 1858/59.", a:["Howard Staunton","Paul Morphy","Adolf Anderssen","Wilhelm Steinitz"], r:1, e:"Paul Morphy: jung, blendend brillant, aber zog sich nach 1859 zurück und verschwand aus dem Schach."},
       {f:"Diese Figur ist nach einem berühmten 19.-Jahrhundert-Schachspieler benannt.", a:["Morphy-Falle","Staunton-Figur","Steinitz-Bauer","Anderssen-Damen"], r:1, e:"Howard Staunton: er half 1849 die Standardform der heutigen Schachfiguren zu etablieren – 'Staunton-Figuren'."},
-      {f:"Dieser Schachweltmeister starb auf seinem Hotelzimmer 1946 – mitten im Spiel.", a:["Aljechin","Capablanca","Lasker","Botwinnik"], r:0, e:"Alexander Aljechin: vierter Weltmeister, starb 1946 in Estoril (Portugal) – die Umstände sind ungeklärt."}
+      {f:"Wer schrieb die „Schachnovelle“?", a:["Franz Kafka","Erich Kästner","Thomas Mann","Stefan Zweig"], r:3, e:"Sie erschien kurz nach seinem Tod im Jahr 1942."}
     ],
     600: [
       {f:"In welchem Jahr wurde der Schachweltmeister-Titel erstmals offiziell verliehen?", a:["1851","1886","1896","1910"], r:1, e:"1886: Steinitz schlug Zukertort und wurde zum ersten offiziellen Weltmeister erklärt."},
@@ -626,7 +626,7 @@ const POOL = {
       {f:"Wer wurde 1985 mit 22 Jahren bis dato jüngster klassischer Schachweltmeister – ein Rekord, der erst 2024 gebrochen wurde?", a:["Magnus Carlsen","Garri Kasparow","Bobby Fischer","Anatoli Karpow"], r:1, e:"Garri Kasparow gewann den Titel 1985 mit 22 Jahren gegen Karpow. Gukesh Dommaraju brach den Rekord 2024 mit 18 Jahren."},
       {f:"Welcher Spieler erreichte 2014 als erster eine Live-Elo über 2880?", a:["Magnus Carlsen","Fabiano Caruana","Wishy Anand","Hikaru Nakamura"], r:0, e:"Magnus Carlsen: 2882 (Mai 2014) – die höchste je gemessene Elo-Zahl."},
       {f:"Welcher Großmeister wurde als 'Beast from Baku' bekannt?", a:["Garri Kasparow","Wladimir Akopian","Teimour Radjabov","Alexander Grischuk"], r:0, e:"Garri Kasparow wurde in Baku (Aserbaidschan) geboren – aggressiver Stil = 'Beast from Baku'."},
-      {f:"Wer gewann das Schach-WM-Match 1972 (Spasski – Fischer)?", a:["Spasski","Fischer","Unentschieden","Abgesagt"], r:1, e:"Bobby Fischer gewann 12,5 zu 8,5 in Reykjavík."},
+      {f:"Wie heißt die berühmte Partie Anderssen gegen Kieseritzky von 1851?", a:["Die Opernpartie","Die immergrüne Partie","Die unsterbliche Partie","Die Partie des Jahrhunderts"], r:2, e:"Anderssen opferte beide Türme und die Dame."},
       {f:"Welche Spielerin war ab 1927 die erste offizielle Schach-Weltmeisterin der Frauen?", a:["Vera Menchik","Lyudmila Rudenko","Olga Rubtsova","Nona Gaprindashvili"], r:0, e:"Vera Menchik (1906–1944): Frauen-Weltmeisterin von 1927 bis zu ihrem Tod bei einem deutschen Luftangriff auf London 1944."},
       {f:"Wer war die erste Frau, die offiziell den Großmeistertitel (GM, nicht WGM) erreichte?", a:["Susan Polgar","Maja Tschiburdanidze","Nona Gaprindashvili","Judith Polgar"], r:2, e:"Nona Gaprindashvili: 1978 GM-Titel (offen) – als erste Frau."}
     ],
@@ -643,31 +643,31 @@ const POOL = {
     200: [
       {f:"Bei dieser Stellung ist man besonders verwundbar – die Königsstellung ohne Bauernabschirmung.", a:["Offene Königsstellung","Geschlossene Stellung","Symmetrische Stellung","Bauernkette"], r:0, e:"Eine offene Königsstellung lädt zum Angriff ein – man muss aktiv verteidigen oder rochieren."},
       {f:"Die Mitte des Brettes (e4, d4, e5, d5) heißt …", a:["Außenbereich","Zentrum","Königsflügel","Damenflügel"], r:1, e:"Das Zentrum ist strategisch zentral: Wer es kontrolliert, hat mehr Optionen."},
-      {f:"Diese Felder gehören zum Königsflügel.", a:["a–c","d–e","e–h","f–h"], r:3, e:"Königsflügel: f-, g-, h-Linie. Damenflügel: a-, b-, c-Linie. Zentrum: d–e."},
-      {f:"Diese Felder gehören zum Damenflügel.", a:["a–c","d–e","e–h","f–h"], r:0, e:"Damenflügel: a-, b-, c-Linie."},
+      {f:"Diese Felder gehören zum Königsflügel.", a:["a–c","d–e","e–h","g–h"], r:2, e:"Königsflügel: die Linien e bis h. Damenflügel: die Linien a bis d."},
+      {f:"Diese Felder gehören zum Damenflügel.", a:["a–d","d–e","e–h","g–h"], r:0, e:"Damenflügel: die Linien a bis d. Königsflügel: die Linien e bis h."},
       {f:"Mit diesem Manöver bringt der Läufer auf die lange Diagonale (z.B. nach Lg2, Sg1–f3, b2–b3, Lc1–b2).", a:["Fianchetto","Pirouette","Doppellauf","Diagonalmarsch"], r:0, e:"Fianchetto: Läufer auf b2/g2 (oder b7/g7) – stark auf der langen Diagonale."}
     ],
     400: [
       {f:"Ein Bauer ohne benachbarte eigene Bauern auf den Nachbarlinien heißt …", a:["Doppelbauer","Isolani","Freibauer","Randbauer"], r:1, e:"Isolani: ein Bauer ohne 'Familie' – Schwäche, aber oft auch Aktivität dahinter."},
       {f:"Zwei Bauern derselben Farbe auf einer Linie heißen …", a:["Doppelbauer","Isolani","Freibauer","Bauernkette"], r:0, e:"Doppelbauer: oft Schwäche, weil sie sich gegenseitig nicht decken können."},
       {f:"Eine Reihe verbundener Bauern, die sich gegenseitig decken, heißt …", a:["Bauernkette","Bauernrolle","Bauernzug","Bauernmühle"], r:0, e:"Bauernkette: stützt sich gegenseitig, schafft Felder und Schwächen."},
-      {f:"Welche Felder werden in der Bauernkette c2-d3-e4 nicht durch Bauern kontrolliert (vor d4)?", a:["d4","f5","b3","e3"], r:0, e:"d4 ist das Schlüsselfeld vor der Kette – Schwäche, an der Schwarz häufig 'sägt'."},
+      {f:"Was ist eine halboffene Linie?", a:["Die Linie des Königs","Eine Linie ohne Figuren","Eine Linie mit offenem Ende","Eine Linie, auf der nur ein gegnerischer Bauer steht"], r:3, e:"Dort kann dein Turm Druck auf den Bauern machen."},
       {f:"Bei diesem Konzept stellt eine Figur eine wichtige Diagonale, Linie oder ein Feld zu.", a:["Blockade","Aktivität","Förderung","Vertrauen"], r:0, e:"Blockade (Nimzowitsch): eine eigene Figur sperrt einen gegnerischen Bauern – stark im Stellungsspiel."},
-      {f:"Ein 'Außenposten' im Schach ist …", a:["Ein gut gestütztes, vorgerücktes Feld","Eine Eckfigur","Ein Bauer am Rand","Ein König-Bauer"], r:0, e:"Außenposten: ein Feld, das von eigenen Bauern gestützt ist – ideal für einen Springer."}
+      {f:"Ein Vorposten ist …", a:["Ein gut gestütztes, vorgerücktes Feld","Eine Eckfigur","Ein Bauer am Rand","Ein König-Bauer"], r:0, e:"Vorposten: ein Feld in der gegnerischen Hälfte, das ein eigener Bauer deckt. Ideal für einen Springer."}
     ],
     600: [
       {f:"Welche Schwäche entsteht meist nach 1.e4 e6 2.d4 d5 (Französisch) für Schwarz?", a:["c8-Läufer schlecht entwickelt","Königssicherheit fehlt","Zu viele Türme","Zu wenig Bauern"], r:0, e:"Der c8-Läufer ist der 'schlechte Läufer' der Französischen – durch eigene Bauern eingeklemmt."},
       {f:"Wo gehört nach Tarrasch ein Turm im Endspiel hin?", a:["Vor den Freibauern","Hinter die Freibauern (eigene wie gegnerische)","Auf die Grundreihe","Auf den Königsflügel"], r:1, e:"Tarrasch-Regel: 'Türme gehören hinter Freibauern' – sie unterstützen den eigenen Bauern oder bremsen den gegnerischen."},
       {f:"Bei welcher Mittelspiel-Idee zerschlägt man die gegnerische Bauernmehrheit?", a:["Minoritätsangriff","Zentralangriff","Königsstoß","Diagonalstoß"], r:0, e:"Minoritätsangriff: weniger Bauern greifen mehr Bauern an – um Schwächen zu erzeugen (Carlsbad-Struktur)."},
       {f:"Was ist eine 'Verlagerung' im strategischen Sinn?", a:["Wechsel des Angriffs auf einen anderen Brettteil","Tausch der Damen","Rochade","Bauern-Doppelschritt"], r:0, e:"Strategie: wenn der Gegner ein Brettteil verteidigt, verlagert man den Angriff (Capablanca-Konzept)."},
-      {f:"Welche Faustregel hilft im Mittelspiel mit ungleichen Läufern?", a:["Greift an, wer das 'richtige' Quadrat hat","Greift an, wer die meisten Bauern hat","Greift an, wer den Damenflügel hält","Greift an, wer die längste Linie hat"], r:0, e:"Ungleichfarbige Läufer im Mittelspiel = 'Angriff hat das letzte Wort'. Im Endspiel oft Remis."},
+      {f:"Was ist ein Blockadespringer?", a:["Ein Springer direkt vor einem gegnerischen Freibauern","Zwei Springer nebeneinander","Ein Springer in der Ecke","Ein gefesselter Springer"], r:0, e:"Er hält den Bauern auf und steht dabei selbst sicher."},
       {f:"Was bedeutet 'guter Läufer' in der Strategie?", a:["Eigene Bauern stehen auf Feldern der anderen Farbe als der Läufer","Der Läufer steht am Rand","Der Läufer ist gefesselt","Der Läufer hat noch nicht gezogen"], r:0, e:"Guter Läufer: die eigenen Bauern blockieren ihn nicht, weil sie auf Feldern der entgegengesetzten Farbe stehen – maximale Beweglichkeit."}
     ],
     800: [
       {f:"Welche strukturelle Schwäche akzeptiert Schwarz im Sweschnikow-Sizilianer für aktives Figurenspiel?", a:["Schwaches Feld d5","Doppelbauer auf der c-Linie","Schlechter Läufer auf c8","Offene h-Linie"], r:0, e:"Sweschnikow (...e5): Schwarz akzeptiert das schwache Feld d5 und kämpft mit aktiven Figuren auf den dunklen Feldern."},
       {f:"Welche Stellung beschreibt 'Hängende Bauern'?", a:["c4 + d4 ohne Bauernstütze daneben","Doppelbauer auf der h-Linie","Eingesperrte Türme","Festgelaufene Bauern"], r:0, e:"Hängende Bauern: c4+d4 (oder c5+d5) ohne benachbarte Bauern – dynamisch, aber schwach."},
       {f:"Welche Idee folgt aus dem 'Carlsbad-Strukturen'-Konzept?", a:["Minoritätsangriff am Damenflügel","Königsfront-Attacke","Damen-Tausch","Bauernopfer in der Mitte"], r:0, e:"Carlsbad-Bauernstruktur (1.d4 d5 2.c4 c6 / mit Bauern auf c3+d4 vs. c6+d5) → Minoritätsangriff von Weiß."},
-      {f:"Wie nennt man ein vorgerücktes, von eigenen Bauern gestütztes Feld, auf dem ein Springer ideal steht?", a:["Außenposten","Festung","Bauernkette","Königsfeld"], r:0, e:"Außenposten: vorgerücktes Feld, das nicht mehr von gegnerischen Bauern angegriffen werden kann – ideal für Springer."},
+      {f:"Was ist ein positionelles Opfer?", a:["Ein angebotenes Remis","Material für einen dauerhaften Stellungsvorteil","Ein Versehen im Mittelspiel","Ein Opfer mit sofortigem Matt"], r:1, e:"Der Lohn kommt oft erst viele Züge später."},
       {f:"Was ist eine 'positionelle Drohung'?", a:["Eine Drohung, die Stellung zu verbessern, nicht zu schlagen","Eine direkte Materialgewinn-Drohung","Eine Damen-Drohung","Eine Schach-Drohung"], r:0, e:"Positionelle Drohung: man droht, ein Feld zu kontrollieren oder eine Linie zu öffnen – ohne Material."},
       {f:"Welche Idee verfolgt Karpow im Endspiel typischerweise?", a:["Aktive Türme","Maximaler Druck mit minimalen Mitteln","Schnelle Mattangriffe","Damenflügelopfer"], r:1, e:"Anatoli Karpow: 'der Anaconda' – minimaler Druck, der den Gegner langsam erstickt."}
     ],
@@ -677,7 +677,7 @@ const POOL = {
       {f:"Welche Idee verfolgt Nimzowitschs 'Überdeckung'-Konzept?", a:["Mehr Verteidiger als nötig auf einem Schlüsselfeld","Doppelter Angriff","Türme verdoppeln","Damen-Tausch"], r:0, e:"Überdeckung (Nimzowitsch): Schlüsselfelder doppelt und dreifach decken – nicht reaktiv, sondern proaktiv."},
       {f:"Welcher strategische Stil prägte die 'sowjetische Schule'?", a:["Spekulative Opfer","Tiefe Vorbereitung + Universalität","Endspielfokus","Eröffnungsfallen"], r:1, e:"Sowjetische Schule (Botwinnik): tiefe Hausanalyse, Universalstil, Anpassung an jeden Gegner."},
       {f:"Was bedeutet 'Prophylaxe' bei Petrosjan?", a:["Vorbeugen gegnerischer Pläne","Kombinationsverhinderung","Königsangriff","Damen-Manöver"], r:0, e:"Prophylaxe: bevor man eigene Pläne durchzieht, verhindert man die des Gegners – Petrosjans Markenzeichen."},
-      {f:"Welche moderne strategische Idee, von Carlsen perfektioniert, sieht 'einfach' aus, ist aber sehr tief?", a:["Endspiel-Outplaying","Komplexe Eröffnungstheorie","Materialgewinn","Königsangriff"], r:0, e:"Carlsen ist berüchtigt dafür, scheinbar 'gleiche' Endspiele über 60+ Züge zu gewinnen – Geduld und Technik."}
+      {f:"Was versteht man unter Dominanz?", a:["Eine Seite hat zwei Damen","Der König steht im Zentrum","Weiß hat die meisten Bauern","Eine Figur nimmt einer anderen alle guten Felder"], r:3, e:"Ein starker Läufer kann so einen Springer lahmlegen."}
     ]
   }
 };
@@ -685,15 +685,15 @@ const POOL = {
 const FINAL_POOL = [
   {kategorie:"Geschichte", f:"Dieser Schachweltmeister wurde nie offiziell vom Titel besiegt – sondern starb 1946 als amtierender Weltmeister.", a:["Capablanca","Lasker","Aljechin","Botwinnik"], r:2, e:"Alexander Aljechin starb 1946 in Estoril, noch immer Weltmeister – der einzige Champion, der den Titel bis zu seinem Tod hielt."},
   {kategorie:"Eröffnung", f:"Diese flexible Verteidigung gegen 1.e4 beginnt mit 1...d6, 2...Sf6 und 3...g6 und ist nach einem slowenischen Großmeister benannt.", a:["Caro-Kann","Pirc","Sizilianisch","Französisch"], r:1, e:"Pirc-Verteidigung: 1.e4 d6 2.d4 Sf6 3.Sc3 g6 – benannt nach Vasja Pirc (Slowenien, 1907–1980)."},
-  {kategorie:"Geschichte", f:"Sie war die jüngste Großmeisterin der Geschichte (1991, mit 15 Jahren) und einzige Frau in den Top 10 der absoluten Weltrangliste.", a:["Susan Polgar","Hou Yifan","Judith Polgar","Vera Menchik"], r:2, e:"Judith Polgar (Ungarn): 15 Jahre, 4 Monate beim GM-Titel – brach Bobby Fischers Rekord."},
+  {kategorie:"Geschichte", f:"Sie wurde 1991 mit 15 Jahren Großmeisterin und stand als einzige Frau in den Top 10 der Weltrangliste.", a:["Susan Polgar","Hou Yifan","Judith Polgar","Vera Menchik"], r:2, e:"Judit Polgár war bei ihrem GM-Titel 15 Jahre und 4 Monate alt und brach damit Bobby Fischers Rekord. Später erreichte sie Platz 8 der Weltrangliste."},
   {kategorie:"Endspiel", f:"Diese Stellung im Turm-Endspiel garantiert dem Angreifer Gewinn durch eine Brücken-Technik.", a:["Lucena-Stellung","Philidor-Stellung","Vancura-Stellung","Centurini-Stellung"], r:0, e:"Lucena: König vor dem Bauern auf der 7. Reihe + Mehrturm = Gewinn durch Brückenbau."},
   {kategorie:"Taktik", f:"In welcher berühmten Partie 1889 in Amsterdam opferte Weiß beide Läufer (Lxh7+ und Lxg7+) zum Mattangriff?", a:["Anderssen–Kieseritzky","Lasker–Bauer","Morphy–Allgaier","Steinitz–Tschigorin"], r:1, e:"Emanuel Lasker schlug Johann Bauer 1889 mit dem 'Doppelläuferopfer' – seitdem Lehrbuchklassiker."},
   {kategorie:"Strategie", f:"Dieses Konzept beschreibt: 'mehr Verteidiger als nötig auf einem Schlüsselfeld'.", a:["Überdeckung","Blockade","Profilaxe","Räumung"], r:0, e:"Aaron Nimzowitsch: 'Überdeckung' – proaktive Verteidigung, vor dem Angriff aufstellen."},
   {kategorie:"Geschichte", f:"Welcher Weltmeister wurde als 'Magier von Riga' bekannt für unergründliche Opfer?", a:["Boris Spasski","Mikhail Tal","Tigran Petrosjan","Wassily Smyslow"], r:1, e:"Mikhail Tal – Weltmeister 1960, der vielleicht spektakulärste Angreifer der Schachgeschichte."},
   {kategorie:"Regeln", f:"Diese Sonderregel entstand etwa im 15./16. Jahrhundert als Ausgleich zum eingeführten Bauern-Doppelschritt.", a:["Rochade","En passant","Umwandlung","50-Züge-Regel"], r:1, e:"En passant entstand mit der Einführung des Bauern-Doppelschritts – um das Vorbeischlagen weiterhin zu ermöglichen. Endgültig in der heutigen Form von der FIDE festgelegt."},
   {kategorie:"Endspiel", f:"Welche moderne Datenbank löste 2012 alle Endspiele bis 7 Steine vollständig?", a:["Stockfish","Komodo","Lomonosov-Tablebases","Houdini"], r:2, e:"Lomonosov-Tablebases (2012): mathematisch korrekte Lösungen aller 7-Steiner-Endspiele."},
-  {kategorie:"Strategie", f:"Welche Bauern-Struktur entsteht aus 1.d4 d5 2.c4 c6 mit cxd5 cxd5?", a:["Carlsbad-Struktur","Maroczy-Konstellation","Stonewall","Kings-Indian-Type"], r:0, e:"Carlsbad-Bauernstruktur: c3+d4 gegen c6+d5 – berühmt für Minoritätsangriff am Damenflügel."},
-  {kategorie:"Taktik", f:"Bei diesem Mattbild ist der König von eigenen Figuren erstickt, ein Springer setzt matt.", a:["Anastasia-Matt","Boden-Matt","Erstickte Matt","Greco-Matt"], r:2, e:"Erstickte Matt: König blockiert von eigenen Bauern; oft Springer auf f7/h7 mit Damenopfer als Zwischenzug."},
+  {kategorie:"Strategie", f:"Welche Struktur meint die Maróczy-Bindung?", a:["Weiße Bauern auf c4 und e4","Weiße Bauern auf d4 und e5","Weiße Bauern auf a4 und b4","Schwarze Bauern auf f5 und g5"], r:0, e:"Sie erschwert Schwarz den Vorstoß d5."},
+  {kategorie:"Taktik", f:"Bei diesem Mattbild steht der König zwischen eigenen Figuren fest, ein Springer setzt matt.", a:["Anastasias Matt","Bodens Matt","Ersticktes Matt","Grecos Matt"], r:2, e:"Ersticktes Matt: Der König wird von eigenen Figuren blockiert."},
   {kategorie:"Eröffnung", f:"Welche Eröffnung beginnt mit 1.e4 e5 2.f4?", a:["Damengambit","Königsgambit","Italienisch","Spanisch"], r:1, e:"Königsgambit: 2.f4 opfert einen Bauern für offene Linien zur Königsattacke – romantisch, heute selten."}
 ];
 
